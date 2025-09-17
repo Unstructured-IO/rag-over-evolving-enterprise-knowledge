@@ -309,37 +309,29 @@ def create_agentic_rag_tools(rag_components):
 
 def display_document_content(documents, question_num):
     """Display the actual document content (images and text) used for answering."""
-    print(f"\n📄 DOCUMENTS USED FOR QUESTION {question_num}:")
-    print("=" * 60)
+    print(f"\n📄 Retrieved Documents:")
     
     for i, doc in enumerate(documents, 1):
         source = doc['_source']
         metadata = source.get('metadata', {})
         doc_type = source.get('type', 'Unknown')
         
-        print(f"\n📋 Document {i} (Type: {doc_type}):")
-        print(f"   📁 File: {metadata.get('filename', 'N/A')}")
-        print(f"   📄 Page: {metadata.get('page_number', 'N/A')}")
-        
         # Display image if available
         if doc_type == "Image" and metadata.get('image_base64'):
             try:
-                print(f"   🖼️  Extracted Image:")
+                print(f"🖼️  Image from {metadata.get('filename', 'document')}:")
                 image_data = base64.b64decode(metadata['image_base64'])
                 display(Image(data=image_data))
             except Exception as e:
-                print(f"   ❌ Error displaying image: {e}")
+                print(f"❌ Error displaying image: {e}")
         
         # Display text content
-        text_content = source.get('text', 'No text content available')
-        if text_content and text_content != 'No text content available':
-            print(f"   📝 Text Content:")
-            print(f"   {text_content}")
-        else:
-            print(f"   📝 No text content available")
+        text_content = source.get('text', '')
+        if text_content:
+            print(f"📝 Text: {text_content}")
         
         if i < len(documents):
-            print("   " + "-" * 50)
+            print()
 
 def get_documents_for_query(question, rag_components, k=3):
     """Get the actual documents that would be used to answer a query."""
@@ -437,7 +429,6 @@ Always explain which search strategy you chose and why."""),
         print(f"\n{'='*80}")
         print(f"🔍 QUESTION {i}: {query['question']}")
         print(f"{'='*80}")
-        print(f"💭 Expected behavior: {query['description']}")
         
         try:
             # Get the documents that will be used for this query
@@ -447,20 +438,17 @@ Always explain which search strategy you chose and why."""),
             if documents:
                 display_document_content(documents, i)
             else:
-                print(f"\n📄 DOCUMENTS USED FOR QUESTION {i}:")
-                print("=" * 60)
+                print(f"\n📄 Retrieved Documents:")
                 print("❌ No documents found for this query")
             
-            print(f"\n🤖 AGENT RESPONSE FOR QUESTION {i}:")
-            print("=" * 60)
+            print(f"\n🤖 Answer:")
             
             # Let the agent decide and execute
             result = agent_executor.invoke({"input": query['question']})
             print(f"{result['output']}")
             
         except Exception as e:
-            print(f"❌ Error processing agentic query: {e}")
-            print("💡 This might indicate missing data or configuration issues")
+            print(f"❌ Error processing query: {e}")
 
     print(f"\n{'='*80}")
     print("✅ Agentic RAG demonstration completed")
