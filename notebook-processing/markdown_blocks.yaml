@@ -2,59 +2,51 @@
 
 INTRO: |
   """
-  # Building a Hybrid RAG System: From Fragmented Data to Unified Intelligence
+  # Building an AI-Powered Image Extraction and Description System
 
-  Picture this: You're a customer support agent, and a customer calls about a product issue. To help them effectively, you need to pull information from multiple sources - product manuals stored as PDFs in cloud storage, their purchase history in your sales database, and previous support interactions scattered across different systems. Each piece of information lives in a different format, in a different system, with different access methods.
+  Enterprise documents are rich with both textual and visual information—technical diagrams, product photos, charts, illustrations, and descriptive text—but this valuable content remains largely inaccessible. When you need to find "all performance charts" or "product architecture diagrams," you're stuck manually scrolling through hundreds of pages.
 
-  This is the reality for most enterprises today, and it's exactly the challenge we're going to solve together.
+  ## The Challenge
 
-  ## The Enterprise Data Challenge
+  Traditional document processing focuses on basic text extraction, leaving visual elements as unstructured, unsearchable data. Both textual content and visual elements stay trapped in documents, making comprehensive insights hidden and decision-making lack full context.
 
-  Enterprise data rarely lives in one place or format. Critical information is fragmented across unstructured documents like PDFs and manuals in cloud storage, structured records like sales data in databases, and different formats requiring different processing approaches. Traditional RAG systems work well with homogeneous data but struggle when you need to query across diverse data sources simultaneously.
+  ## The Solution
 
-  ## Why This Matters
+  Unstructured's AI-powered platform transforms how organizations extract and understand both textual and visual content at scale. Unlike basic extraction tools, it provides intelligent hi-resolution processing, AI-generated descriptions that make images searchable, comprehensive text extraction, and seamless integration with your existing infrastructure.
 
-  When data is scattered, customer support becomes inefficient, decision-making lacks context, and valuable insights remain hidden. A customer asking about a product issue shouldn't require you to manually search through multiple systems to piece together a complete picture.
+  ## What We'll Build
 
-  ## The Solution: Unstructured's Complete Gen AI Data Layer
-
-  Unstructured isn't just another data processing tool—it's a complete Gen AI data layer solution that transforms how organizations handle unstructured data at scale. Unlike building custom solutions or using fragmented tools, Unstructured provides a unified platform that connects to 30+ data sources, processes 65+ file types with intelligent partitioning and chunking, automatically enriches content with metadata and context, and delivers to 30+ destinations—all while maintaining enterprise-grade security and compliance.
-
-  The platform eliminates the complexity of managing multiple tools, custom integrations, and manual data preparation, allowing teams to focus on building AI applications rather than wrestling with data infrastructure. With flexible deployment options from SaaS to bare metal, Unstructured adapts to any infrastructure while providing the observability, automation, and reliability that enterprise AI projects demand.
-
-  ## What We'll Build Together
-
-  In this tutorial, we'll create a hybrid RAG system that processes two different data sources simultaneously: product documentation from S3 and sales records from Elasticsearch. Both will flow through the same intelligent processing pipeline and land in a unified, searchable knowledge base.
+  In this tutorial, we'll create an intelligent document processing system that extracts both text and images from PDF documents in S3, generates AI-powered descriptions for visual content, and creates a searchable knowledge base.
 
   ```
   ┌─────────────────┐                           ┌─────────────────────────┐
-  │   S3 PDFs       │──── WORKFLOW 1 ──────────▶│                         │
+  │   S3 PDFs       │──── IMAGE WORKFLOW ──────▶│                         │
   │ (Product Docs)  │                           │    Unstructured API     │
   └─────────────────┘                           │                         │
-                                                │  Partition → Chunk →    │
-  ┌─────────────────┐                           │  Embed → NER → Store    │
-  │ Elasticsearch   │──── WORKFLOW 2 ──────────▶│                         │
-  │ (Sales Records) │                           │                         │
-  └─────────────────┘                           └────────────┬────────────┘
+                                                │  Hi-Res Partition →     │
+                                                │  AI Image Description → │
+                                                │  Vector Embeddings      │
+                                                │                         │
+                                                └────────────┬────────────┘
                                                              │
                                                 ┌────────────▼────────────┐
-                                                │    customer-support     │
-                                                │   (Unified Index)       │
+                                                │    image-pipeline       │
+                                                │   (Visual Knowledge)    │
                                                 └─────────────────────────┘
   ```
 
-  By the end of this tutorial, you'll have a working system that can answer complex questions by pulling information from both your product documentation and customer data simultaneously.
+  By the end, you'll have a working system that can intelligently find and describe both textual and visual content, answer questions about diagrams and charts, and provide comprehensive insights about your document assets.
   """
 
 API_KEY_SETUP: |
   """
   ## Getting Started: Your Unstructured API Key
 
-  To follow along with this tutorial, you'll need an Unstructured API key. This gives you access to the complete Gen AI data layer that will process your documents and create your unified knowledge base.
+  You'll need an Unstructured API key to access the AI-powered image processing platform.
 
   ### Sign Up and Get Your API Key
 
-  Visit https://platform.unstructured.io to sign up for a free account, navigate to API Keys in the sidebar, generate your API key, and save it for the configuration step below. For Team or Enterprise accounts, make sure you've selected the correct organizational workspace before creating your API key.
+  Visit https://platform.unstructured.io to sign up for a free account, navigate to API Keys in the sidebar, and generate your API key. For Team or Enterprise accounts, select the correct organizational workspace before creating your key.
 
   **Need help?** Contact Unstructured Support at support@unstructured.io
   """
@@ -63,7 +55,7 @@ CONFIG: |
   """
   ## Configuration: Setting Up Your Environment
 
-  Now we'll configure your environment with the necessary API keys and credentials. This step ensures your system can connect to all the data sources and services we'll be using.
+  We'll configure your environment with the necessary API keys and credentials to connect to data sources and AI services.
 
   """
 
@@ -80,44 +72,56 @@ DEPENDENCIES_EXPLANATION: |
   """
   ### Installing Required Dependencies
 
-  The following code installs the Python packages needed for this tutorial: the Unstructured client, Elasticsearch connector, AWS SDK, and other dependencies.
+  Installing the Python packages needed: Unstructured client, Elasticsearch connector, AWS SDK, OpenAI integration, and image processing dependencies.
   """
 
 AWS_S3_SETUP: |
   """
-  ## AWS S3: Your Document Storage
+  ## AWS S3: Your Document Repository
 
-  Now that we have our environment configured, let's set up the data sources for our hybrid RAG system. First up: your unstructured documents. These PDFs, manuals, and reports need to be accessible via S3, where your product documentation and other unstructured content lives, waiting to be processed into searchable knowledge.
+  Now that we have our environment configured, let's set up the data source for our image extraction system. Your PDF documents need to be accessible via S3, where your product manuals, technical documentation, and other visual-rich content lives, waiting to be processed into searchable visual knowledge.
 
   ### What You Need
 
-  **An existing S3 bucket** containing the documents you want to process. For this tutorial, we'll use sample product manuals, but in production, this would be your actual business documents.
+  **An existing S3 bucket** containing the PDF documents you want to process for image extraction. For this tutorial, we'll use sample product manuals with rich visual content, but in production, this would be your actual business documents.
 
-  > **Note**: This tutorial assumes you have an existing S3 bucket with documents. For detailed S3 setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/api-services/source-connectors/s3).
+  > **Note**: This tutorial assumes you have an existing S3 bucket with PDF documents containing images. For detailed S3 setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/api-services/source-connectors/s3).
 
   You'll need an AWS account with S3 access, an IAM user with S3 read permissions for your bucket, and access keys (Access Key ID and Secret Access Key).
   """
 
 ELASTICSEARCH_SETUP: |
   """
-  ## Elasticsearch: Your Business Data Hub
+  ## Elasticsearch: Your Visual Knowledge Hub
 
-  While S3 holds your unstructured documents, Elasticsearch serves a dual purpose in our pipeline. It's both a source of structured business data (your sales records, customer information) and the destination where our unified, processed results will be stored for RAG queries.
+  Elasticsearch serves as the destination where our processed visual content will be stored. Unlike traditional document storage, this will be a specialized index optimized for image metadata, AI-generated descriptions, and vector-based similarity search of visual content.
 
   ### What You Need
 
-  **Elasticsearch cluster** with API key authentication from Elastic Cloud (managed service). This gives you the reliability and scalability needed for enterprise applications.
+  **Elasticsearch cluster** with API key authentication from Elastic Cloud (managed service). This gives you the reliability and scalability needed for enterprise image processing applications.
 
-  The pipeline uses two indices: `sales-records-consolidated` as the source containing your business data, and `customer-support` as the destination for your unified knowledge base. Both are created automatically by the pipeline.
+  The pipeline uses the `image-pipeline` index as the destination for your visual knowledge base, containing extracted images, AI descriptions, and searchable metadata. The index is created automatically by the pipeline with optimized mappings for image processing workflows.
 
-  ### Why Consolidated Data Format Matters
+  ### Why Image-Optimized Storage Matters
 
-  Traditional databases store information in separate fields (customer_name, product_id, purchase_date). For RAG applications, we consolidate this into a long-form text field that provides full context in each search result. This approach ensures that when someone searches for "John's headphone purchase," they get the complete story in one result.
+  Traditional document storage treats images as binary attachments. For AI-powered image processing, we store base64-encoded image data alongside AI-generated descriptions, metadata, and vector embeddings. This approach ensures that when someone searches for "performance charts" or "architecture diagrams," they get both the visual content and contextual understanding in one result.
 
   Example transformation:
   ```
-  Before: {customer: "John Doe", product: "BH-001", date: "2024-01-15"}
-  After: "customer: John Doe\nproduct: BH-001\ndate: 2024-01-15"
+  Before: [Binary image data, no searchable content]
+  After: {
+    "element_id": "img_001",
+    "type": "Image",
+    "text": "A bar chart showing quarterly performance metrics with revenue increasing 23% year-over-year",
+    "metadata": {
+      "filename": "Q4-report.pdf",
+      "page_number": 15,
+      "image_base64": "[base64 encoded image data]",
+      "image_mime_type": "image/png",
+      "filetype": "pdf"
+    },
+    "embeddings": [1536-dimensional vector for similarity search]
+  }
   ```
 
   ### API Key Permissions
@@ -126,14 +130,14 @@ ELASTICSEARCH_SETUP: |
 
   ```json
   {
-    "sales-records-full-access": {
-      "cluster": [],
+    "image-pipeline-access": {
+      "cluster": [
+        "monitor"
+      ],
       "indices": [
         {
           "names": [
-            "sales-records",
-            "sales-records-consolidated",
-            "customer-support"
+            "image-pipeline"
           ],
           "privileges": [
             "create_index",
@@ -157,78 +161,32 @@ ELASTICSEARCH_SETUP: |
   }
   ```
 
-  **Don't have Elasticsearch data yet?** The pipeline includes automatic data setup that creates sample sales records for demonstration. This is done by downloading .ZIP files from github and unzipping them.
+  **Fresh index on every run**: The pipeline recreates the `image-pipeline` index each time to ensure clean, consistent results for your image processing workflows.
   """
 
 DATA_PREPARATION: |
   """
-  ## Data Preparation: Setting Up Your Demo Environment
+  ## Data Preparation: Validating Your S3 Source
 
-  With our infrastructure configured, let's prepare the actual data that will flow through our hybrid RAG system. For this demonstration, we've created realistic sample data that represents a typical enterprise scenario, giving you a working example without requiring you to set up your own data sources first.
-
-  **Elasticsearch Sales Data**: 100 synthetic sales records with customer information, with consolidated fields optimized for vector search. This represents the kind of structured business data you'd find in any enterprise system.
-
-  **S3 Product Documentation**: 9 product manuals downloaded from manufacturer websites and stored in your S3 bucket. These represent the unstructured documents that contain critical product information.
-
-  This combination mimics real enterprise scenarios where structured data (sales records) and unstructured documents (manuals) need to be searchable together for effective customer support. The magic happens when we can answer questions like "What issues have customers reported with the BH-900 headphones?" by pulling from both the sales records and the product manual simultaneously.
+  Checking that your S3 bucket exists and contains PDF documents ready for processing.
   """
 
 S3_SOURCE_CONNECTOR: |
   """
   ## S3 Source Connector
 
-  Now we'll create the connections that link our data sources to Unstructured's processing pipeline. First, let's establish the connection to your S3 bucket containing PDF documents for processing.
-  """
-
-ES_SOURCE_CONNECTOR: |
-  """
-  ## Elasticsearch Source Connector
-
-  Next, we'll connect to your Elasticsearch index containing structured sales data, completing our dual-source setup.
+  Creating the connection to your S3 document repository for the image processing pipeline.
   """
 
 ES_DESTINATION_CONNECTOR: |
   """
   ## Elasticsearch Destination Connector
 
-  Finally, we'll create the destination where both data streams will converge: the unified `customer-support` index where all processed data will be stored.
-  """
+  Creating the destination `image-pipeline` index for storing processed visual content and AI descriptions.
 
-CREATE_WORKFLOWS: |
-  """
-  ## Creating Parallel Processing Workflows
-
-  Now we'll assemble everything into the two parallel workflows shown in our architecture diagram above, connecting each data source to the processing pipeline and unified destination.
-  """
-
-WORKFLOW_NODES: |
-  """
-  ## Processing Pipeline Configuration
-
-  With our connectors in place, we can now configure the intelligent processing pipeline that will transform both data sources. This four-stage pipeline (VLM → Chunker → Embedder → NER) will be applied to both workflows, ensuring consistent processing regardless of data source.
-  """
-
-RUN_WORKFLOW: |
-  """
-  ## Starting Your Processing Jobs
-
-  With our workflows configured, it's time to put them into action. This step submits both workflows to the Unstructured API and returns job IDs for monitoring.
-  """
-
-JOB_MONITORING: |
-  """
-  ## Monitoring Your Processing Progress
-
-  Jobs progress through scheduled, in-progress, completed, or failed states. The `poll_job_status` function checks status every 30 seconds and blocks execution until jobs complete, so you can see exactly what's happening with your data processing.
-  """
-
-ES_PREPROCESSING: |
-  """
-  ## Preparing Your Elasticsearch Environment
+  ### Preparing Your Elasticsearch Environment
 
   Before processing begins, we recreate the `image-pipeline` index fresh for each run. This preparation step ensures a clean environment and prevents any issues from previous runs, giving you consistent results every time.
-
-  ### Index Mapping
 
   The destination index uses this structure optimized for image processing and RAG applications:
   ```json
@@ -249,107 +207,138 @@ ES_PREPROCESSING: |
   ```
   """
 
+CREATE_WORKFLOWS: |
+  """
+  ## Creating Your Image Processing Workflow
+
+  Assembling the image extraction pipeline to connect S3 documents to the processing workflow.
+  """
+
+WORKFLOW_NODES: |
+  """
+  ## Image Processing Pipeline
+
+  Configuring the three-stage pipeline: Hi-Res Partitioner → AI Image Description → Vector Embeddings.
+  """
+
+RUN_WORKFLOW: |
+  """
+  ## Starting Your Image Processing Job
+
+  With our workflow configured, it's time to put it into action. This step submits the image processing workflow to the Unstructured API and returns a job ID for monitoring the extraction and description process.
+  """
+
+JOB_MONITORING: |
+  """
+  ## Monitoring Your Image Processing Progress
+
+  Jobs progress through scheduled, in-progress, completed, or failed states. The `poll_job_status` function checks status every 30 seconds and blocks execution until processing completes, so you can see exactly what's happening with your image extraction and AI description generation.
+  """
+
+ES_PREPROCESSING: |
+  """
+  ## Index Preparation
+
+  Recreating the `image-pipeline` index with optimized mappings for the processing workflow.
+  """
+
 SUMMARY: |
   """
   ## Pipeline Execution Summary
 
-  The following summary displays all resources created during pipeline setup: data source paths, connector IDs, workflow IDs, job IDs, and processing status.
+  The following summary displays all resources created during image processing pipeline setup: S3 data source path, connector IDs, workflow ID, job ID, and processing status.
   """
 
 VERIFICATION: |
   """
-  ## Verifying Your Hybrid RAG System
+  ## Verifying Your Image Processing System
 
-  After processing completes, we'll verify that both data sources have been successfully integrated into a unified knowledge base. The verification includes checking document counts from each source, testing search functionality, and confirming the data is ready for RAG queries.
+  After processing completes, we'll verify that visual content has been extracted and AI descriptions generated. The verification shows extracted image counts and confirms the data is ready for queries.
   """
 
 MAIN: |
   """
-  ## Orchestrating Your Complete Pipeline
+  ## Orchestrating Your Complete Image Pipeline
 
-  The main function coordinates all pipeline steps in logical sequence: data preparation, environment validation, connector setup, workflow creation, execution, and summary reporting.
+  The main function coordinates all pipeline steps in logical sequence: environment validation, S3 connector setup, workflow creation, execution, and summary reporting for your image extraction and description system.
   """
 
 EXECUTION_FLOW: |
   """
-  ## Running Your Complete Pipeline
+  ## Running Your Complete Image Pipeline
 
-  We'll execute the complete pipeline by calling the main function to create all resources and start processing, then monitor the jobs until they complete successfully.
+  We'll execute the complete image processing pipeline by calling the main function to create all resources and start processing, then monitor the job until image extraction and AI description generation complete successfully.
   """
 
 VERIFICATION_BLOCK_SETUP: |
   """
-  ## Monitoring Job Progress and Viewing Results
+  ## Monitoring Job Progress and Viewing Extracted Images
 
-  The code above starts your image processing pipeline and returns a job ID. Now run the verification block below to monitor the job progress and view the processed results, including any extracted images.
+  The code above starts your image processing pipeline and returns a job ID. Now run the verification block below to monitor the job progress and view the extracted visual content, including the AI-generated descriptions.
 
   This verification process will:
   - Poll the job status until completion
-  - Retrieve 5 random processed records from the `image-pipeline` index
-  - Display any base64-encoded images found in the records
-  - Show the complete document structure and metadata
+  - Retrieve 5 random processed image records from the `image-pipeline` index
+  - Display the extracted base64-encoded images inline
+  - Show the AI-generated descriptions for each image
+  - Present the complete document structure and metadata
 
   **Note**: The verification block will wait for job completion before displaying results, so you can run it immediately after the pipeline starts.
   """
 
 RAG_DEMO_SETUP: |
   """
-  ## RAG Query Demonstration
+  ## AI-Powered Visual Content Queries
 
-  Now that your hybrid knowledge base is ready, we'll demonstrate how to query it using RAG (Retrieval-Augmented Generation). This is where you'll see how the system can answer complex questions by pulling relevant information from both your S3 documents and Elasticsearch records.
+  Now we'll demonstrate querying your processed images using an intelligent agent system that understands visual content and AI-generated descriptions.
 
   ### OpenAI API Key Required
 
-  For the RAG demonstration, you'll need an OpenAI API key to power the language model that generates answers based on your retrieved documents. Visit https://platform.openai.com/api-keys to sign in or create an account and generate a new API key.
+  You'll need an OpenAI API key for the intelligent agent. Visit https://platform.openai.com/api-keys to generate one.
 
-  The demonstration will show cross-source querying, source attribution, and semantic understanding as your hybrid RAG system answers questions by combining information from multiple data sources.
+  The demonstration shows intelligent image search and contextual responses about charts, diagrams, and visual content.
   """
 
 RAG_DEMO_CONFIG: |
   """
-  ### RAG Configuration
+  ### AI Agent Configuration
 
-  **Instructions**: Paste your OpenAI API key below to enable RAG demonstrations. This key will be used to power the language model that generates answers based on your retrieved documents.
+  The OpenAI API key from your `.env` file will be used to power the AI agent that understands your questions about images and generates contextual responses based on your extracted visual content.
   """
 
 CONCLUSION: |
   """
   ## What You've Accomplished
 
-  **Enterprise Data Integration**: You've learned how to process multiple data formats (PDFs, structured records) in parallel, why consistent processing pipelines matter for unified search, and the value of creating a single searchable knowledge base that spans all your data sources.
+  **AI-Powered Visual Intelligence**: You've learned how to extract images from complex PDF documents with high-resolution processing, generate searchable AI descriptions for visual content, and create vector embeddings for semantic image similarity search across your document collection.
 
-  **Unstructured API Capabilities**: You've experienced VLM-powered document partitioning for complex layouts, intelligent chunking that preserves document structure, named entity recognition for enhanced search precision, and unified processing across diverse data sources.
+  **Unstructured API Capabilities**: You've experienced intelligent image detection and extraction from PDFs, AI-powered image description generation using advanced vision models, optimized storage and indexing for visual content search, and seamless integration with your existing document workflows.
 
-  **RAG System Architecture**: You've built parallel workflow design for scalability and reliability, vector embeddings for semantic similarity search, source attribution in mixed-data query results, and NER-enhanced query understanding and response generation.
+  **Visual RAG System Architecture**: You've built a specialized image processing pipeline for scalability and reliability, AI-generated descriptions that make images searchable through natural language, intelligent agent systems that understand visual content queries, and vector-based similarity search for finding related visual content.
 
   ### Ready to Scale?
 
-  Deploy customer support chatbots with comprehensive knowledge access, build internal search tools that surface information from any source, or create automated content recommendation systems. Add more data sources using additional workflows, implement real-time data synchronization, or scale up for production data volumes with monitoring and alerting.
+  Deploy visual content discovery systems for technical documentation, build intelligent image search tools for product catalogs, or create AI-powered visual asset management systems. Add more document sources using additional S3 buckets, implement real-time visual content processing, or scale up for production document volumes with automated visual content categorization.
 
   ### Try Unstructured Today
 
-  Ready to build your own hybrid RAG system? [Sign up for a free trial](https://unstructured.io/?modal=try-for-free) and start transforming your enterprise data into intelligent, searchable knowledge.
+  Ready to build your own AI-powered image processing system? [Sign up for a free trial](https://unstructured.io/?modal=try-for-free) and start transforming your visual content into intelligent, searchable knowledge.
 
-  **Need help getting started?** Contact our team to schedule a demo and see how Unstructured can solve your specific data challenges.
+  **Need help getting started?** Contact our team to schedule a demo and see how Unstructured can solve your specific visual content challenges.
   """
 
 PRODUCT_MANUAL_EXAMPLE_CONTEXT: |
   """
-  ### Example Product Manual Content
+  ### Example Document Content
   
-  The following image shows a sample page from one of the product manuals stored in your S3 bucket. This demonstrates the type of unstructured content that will be processed and made searchable through our RAG system.
+  The following image shows what a document being processed might look like. This demonstrates the type of visual-rich content that will be processed, with images extracted and AI-generated descriptions created for searchable visual knowledge.
   """
 
-SALES_RECORDS_CONSOLIDATED_CONTEXT: |
-  """
-  ### Sales Records Data Structure
-  
-  The image below shows the structure of the consolidated sales records in your Elasticsearch index. This data represents customer transactions and will be processed alongside the product manuals to create a unified knowledge base.
-  """
+
 
 CUSTOMER_SUPPORT_OUTPUT_CONTEXT: |
   """
-  ### Image Processing Results
+  ### Example Output Data Structure
   
-  After processing the S3 documents, the pipeline creates an `image-pipeline` index containing extracted images and their AI-generated descriptions. The image below shows an example of the processed data structure, including both the base64-encoded images and their corresponding text descriptions generated by the image enrichment workflow.
+  After processing, the pipeline creates an `image-pipeline` index containing extracted images and their AI-generated descriptions. The image below shows an example of what the processed data structure might look like, including both the base64-encoded images and their corresponding detailed text descriptions generated by the AI image enrichment workflow.
   """
