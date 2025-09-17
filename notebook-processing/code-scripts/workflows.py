@@ -18,6 +18,7 @@ def create_image_workflow_nodes():
                 "UncategorizedText",
                 "Formula",
                 "EmailAddress",
+                "PageNumber"
             ],
             "extract_image_block_types": [
                 "image",

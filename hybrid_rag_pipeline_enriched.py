@@ -67,56 +67,61 @@
 # After running the code cell, you'll need to replace each placeholder value (like `your-unstructured-api-key`) with your actual API keys and credentials.
 
 # %%
-# def create_dotenv_file():
-#     """Create a .env file with placeholder values for the user to fill in."""
-#     env_content = """# Image Processing Pipeline Environment Configuration
-# # Fill in your actual values below
-# # Configuration - Set these explicitly
-# 
-# # ===================================================================
-# # AWS CONFIGURATION
-# # ===================================================================
-# AWS_ACCESS_KEY_ID="your-aws-access-key-id"
-# AWS_SECRET_ACCESS_KEY="your-aws-secret-access-key"
-# AWS_REGION="us-east-1"
-# 
-# # ===================================================================
-# # UNSTRUCTURED API CONFIGURATION  
-# # ===================================================================
-# UNSTRUCTURED_API_KEY="your-unstructured-api-key"
-# UNSTRUCTURED_API_URL="https://platform.unstructuredapp.io/api/v1"
-# 
-# # ===================================================================
-# # ELASTICSEARCH CONFIGURATION
-# # ===================================================================
-# ELASTICSEARCH_HOST="https://your-cluster.es.io:443"
-# ELASTICSEARCH_API_KEY="your-elasticsearch-api-key"
-# 
-# # ===================================================================
-# # PIPELINE DATA SOURCES
-# # ===================================================================
-# S3_SOURCE_BUCKET="example-data-bose-headphones"
-# ELASTICSEARCH_INDEX="image-pipeline"
-# 
-# # ===================================================================
-# # OPENAI API CONFIGURATION 
-# # ===================================================================
-# OPENAI_API_KEY="your-openai-api-key"
-# """
-#     
-#     with open('.env', 'w') as f:
-#         f.write(env_content)
-#     
-#     print("✅ Created .env file with placeholder values")
-#     print("📝 Please edit the .env file and replace the placeholder values with your actual credentials")
-#     print("🔒 The .env file will be loaded automatically by the pipeline")
+import os
 
-# Create the .env file
-# create_dotenv_file()
+def create_dotenv_file():
+    """Create a .env file with placeholder values for the user to fill in, only if it doesn't already exist."""
+    
+    # Check if .env file already exists
+    if os.path.exists('.env'):
+        print("📝 .env file already exists - skipping creation")
+        print("💡 Using existing .env file with current configuration")
+        return
+    
+    env_content = """# Image Processing Pipeline Environment Configuration
+# Fill in your actual values below
+# Configuration - Set these explicitly
 
-# .env file creation temporarily disabled - using existing .env file
-print("📝 Using existing .env file")
-print("💡 .env file creation temporarily disabled")
+# ===================================================================
+# AWS CONFIGURATION
+# ===================================================================
+AWS_ACCESS_KEY_ID="your-aws-access-key-id"
+AWS_SECRET_ACCESS_KEY="your-aws-secret-access-key"
+AWS_REGION="us-east-1"
+
+# ===================================================================
+# UNSTRUCTURED API CONFIGURATION  
+# ===================================================================
+UNSTRUCTURED_API_KEY="your-unstructured-api-key"
+UNSTRUCTURED_API_URL="https://platform.unstructuredapp.io/api/v1"
+
+# ===================================================================
+# ELASTICSEARCH CONFIGURATION
+# ===================================================================
+ELASTICSEARCH_HOST="https://your-cluster.es.io:443"
+ELASTICSEARCH_API_KEY="your-elasticsearch-api-key"
+
+# ===================================================================
+# PIPELINE DATA SOURCES
+# ===================================================================
+S3_SOURCE_BUCKET="example-data-bose-headphones"
+ELASTICSEARCH_INDEX="image-pipeline"
+
+# ===================================================================
+# OPENAI API CONFIGURATION 
+# ===================================================================
+OPENAI_API_KEY="your-openai-api-key"
+"""
+    
+    with open('.env', 'w') as f:
+        f.write(env_content)
+    
+    print("✅ Created .env file with placeholder values")
+    print("📝 Please edit the .env file and replace the placeholder values with your actual credentials")
+    print("🔒 The .env file will be loaded automatically by the pipeline")
+
+# Create the .env file only if it doesn't exist
+create_dotenv_file()
 
 # %% [markdown]
 # ### Installing Required Dependencies
@@ -770,6 +775,7 @@ def create_image_workflow_nodes():
                 "UncategorizedText",
                 "Formula",
                 "EmailAddress",
+                "PageNumber"
             ],
             "extract_image_block_types": [
                 "image",
@@ -998,23 +1004,31 @@ def poll_job_status(job_id, job_name, wait_time=30):
 # %% [markdown]
 # ## Preparing Your Elasticsearch Environment
 # 
-# Before processing begins, we validate that the `sales-records-consolidated` index exists and contains data, then recreate the `customer-support` index fresh for each run. This preparation step ensures a clean environment and prevents any issues from previous runs.
+# Before processing begins, we recreate the `image-pipeline` index fresh for each run. This preparation step ensures a clean environment and prevents any issues from previous runs, giving you consistent results every time.
 # 
 # ### Index Mapping
 # 
-# The destination index uses this structure optimized for RAG applications:
+# The destination index uses this structure optimized for image processing and RAG applications:
 # ```json
 # {
-#   "id": "keyword",           // Unique document identifier
-#   "timestamp": "date",       // Processing timestamp
-#   "text": "text",           // Searchable content
-#   "metadata": "object"      // Source info and entities
+#   "element_id": "keyword",      // Unique element identifier
+#   "type": "keyword",            // Document type (e.g., "Image")
+#   "text": "text",              // AI-generated image descriptions
+#   "metadata": {
+#     "filename": "keyword",      // Source document filename
+#     "page_number": "integer",   // Page number from PDF
+#     "image_base64": "text",     // Base64-encoded image data
+#     "image_mime_type": "keyword", // Image format (jpeg, png, etc.)
+#     "filetype": "keyword",      // Source file type
+#     "languages": "keyword"      // Detected languages
+#   },
+#   "embeddings": "dense_vector"  // Vector embeddings for similarity search
 # }
 # ```
 
 # %%
 def run_elasticsearch_preprocessing():
-    """Check and manage Elasticsearch indices for the pipeline."""
+    """Check and manage Elasticsearch indices for the image processing pipeline."""
     print("🔧 Running Elasticsearch preprocessing...")
     
     try:
@@ -1026,30 +1040,16 @@ def run_elasticsearch_preprocessing():
             retry_on_timeout=True
         )
         
-        sales_index = "sales-records-consolidated"
-        print(f"�� Checking {sales_index} index...")
+        # Handle image-pipeline index - delete and recreate for fresh runs
+        image_index = "image-pipeline"
+        print(f"🔍 Checking {image_index} index...")
         
-        if not es.indices.exists(index=sales_index):
-            raise ValueError(f"❌ Index '{sales_index}' does not exist. There is no data to use.")
+        if es.indices.exists(index=image_index):
+            print(f"🗑️ Deleting existing {image_index} index for fresh run...")
+            es.indices.delete(index=image_index)
         
-        count_response = es.count(index=sales_index)
-        doc_count = count_response['count']
-        
-        if doc_count == 0:
-            raise ValueError(f"❌ Index '{sales_index}' is empty. There is no data to use.")
-        
-        print(f"✅ Found {doc_count} records in {sales_index}")
-        
-        # Handle customer-support index
-        support_index = "customer-support"
-        print(f"🔍 Checking {support_index} index...")
-        
-        if es.indices.exists(index=support_index):
-            print(f"🗑️ Deleting existing {support_index} index...")
-            es.indices.delete(index=support_index)
-        
-        # Create fresh customer-support index
-        print(f"🔧 Creating fresh {support_index} index...")
+        # Create fresh image-pipeline index
+        print(f"🔧 Creating fresh {image_index} index...")
         mapping = {
             "settings": {
                 "number_of_shards": 1,
@@ -1057,27 +1057,102 @@ def run_elasticsearch_preprocessing():
             },
             "mappings": {
                 "properties": {
-                    "id": {"type": "keyword"},
-                    "timestamp": {"type": "date"},
+                    "element_id": {"type": "keyword"},
+                    "type": {"type": "keyword"},
                     "text": {"type": "text", "analyzer": "standard"},
-                    "metadata": {"type": "object"}
+                    "metadata": {
+                        "type": "object",
+                        "properties": {
+                            "filename": {"type": "keyword"},
+                            "page_number": {"type": "integer"},
+                            "image_base64": {"type": "text", "index": False},
+                            "image_mime_type": {"type": "keyword"},
+                            "filetype": {"type": "keyword"},
+                            "languages": {"type": "keyword"}
+                        }
+                    },
+                    "embeddings": {"type": "dense_vector", "dims": 1536}
                 }
             }
         }
         
-        es.indices.create(index=support_index, body=mapping)
-        es.indices.refresh(index=support_index)
+        es.indices.create(index=image_index, body=mapping)
+        es.indices.refresh(index=image_index)
         
-        print(f"✅ Successfully created fresh {support_index} index")
+        print(f"✅ Successfully created fresh {image_index} index")
         print("✅ Elasticsearch preprocessing completed successfully")
         return True
         
-    except ValueError as e:
-        print(str(e))
-        return False
     except Exception as e:
         print(f"❌ Error during Elasticsearch preprocessing: {e}")
         return False
+
+# Keep old preprocessing function commented for reference
+# def run_elasticsearch_preprocessing():
+#     """Check and manage Elasticsearch indices for the pipeline."""
+#     print("🔧 Running Elasticsearch preprocessing...")
+#     
+#     try:
+#         es = Elasticsearch(
+#             ELASTICSEARCH_HOST,
+#             api_key=ELASTICSEARCH_API_KEY,
+#             request_timeout=60,
+#             max_retries=3,
+#             retry_on_timeout=True
+#         )
+#         
+#         sales_index = "sales-records-consolidated"
+#         print(f"📊 Checking {sales_index} index...")
+#         
+#         if not es.indices.exists(index=sales_index):
+#             raise ValueError(f"❌ Index '{sales_index}' does not exist. There is no data to use.")
+#         
+#         count_response = es.count(index=sales_index)
+#         doc_count = count_response['count']
+#         
+#         if doc_count == 0:
+#             raise ValueError(f"❌ Index '{sales_index}' is empty. There is no data to use.")
+#         
+#         print(f"✅ Found {doc_count} records in {sales_index}")
+#         
+#         # Handle customer-support index
+#         support_index = "customer-support"
+#         print(f"🔍 Checking {support_index} index...")
+#         
+#         if es.indices.exists(index=support_index):
+#             print(f"🗑️ Deleting existing {support_index} index...")
+#             es.indices.delete(index=support_index)
+#         
+#         # Create fresh customer-support index
+#         print(f"🔧 Creating fresh {support_index} index...")
+#         mapping = {
+#             "settings": {
+#                 "number_of_shards": 1,
+#                 "number_of_replicas": 1
+#             },
+#             "mappings": {
+#                 "properties": {
+#                     "id": {"type": "keyword"},
+#                     "timestamp": {"type": "date"},
+#                     "text": {"type": "text", "analyzer": "standard"},
+#                     "metadata": {"type": "object"}
+#                 }
+#             }
+#         }
+#         
+#         es.indices.create(index=support_index, body=mapping)
+#         es.indices.refresh(index=support_index)
+#         
+#         print(f"✅ Successfully created fresh {support_index} index")
+#         print("✅ Elasticsearch preprocessing completed successfully")
+#         return True
+#         
+#     except ValueError as e:
+#         print(str(e))
+#         return False
+#     except Exception as e:
+#         print(f"❌ Error during Elasticsearch preprocessing: {e}")
+#         return False
 
 # %% [markdown]
 # ## Pipeline Execution Summary
@@ -1100,8 +1175,8 @@ def print_pipeline_summary(workflow_id, job_id):
 
 def verify_customer_support_results(job_id=None):
     """
-    Pull 5 random records from the image-pipeline index and prettyprint them.
-    Display any base64 images found in the records and show the associated text.
+    Pull 5 random records of type "Image" from the image-pipeline index and prettyprint them.
+    Display the extracted base64 images and their AI-generated text descriptions.
     
     Args:
         job_id (str, optional): If provided, will poll job status until completion before verification.
@@ -1158,10 +1233,29 @@ def verify_customer_support_results(job_id=None):
             print("💡 Check the Unstructured dashboard for job status.")
             return
 
-        print(f"\n📋 Retrieving 5 random records from index:")
-        print("=" * 50)
+        # First, let's check how many Image type documents we have
+        image_count_response = es.count(
+            index=index_name,
+            body={
+                "query": {
+                    "term": {
+                        "type": "Image"
+                    }
+                }
+            }
+        )
+        image_docs = image_count_response['count']
+        print(f"🖼️  Image type documents: {image_docs}")
 
-        # Get 5 random documents using function_score with random_score
+        if image_docs == 0:
+            print("❌ No 'Image' type documents found in the index.")
+            print("💡 This might indicate the workflow hasn't processed images yet or the partitioning strategy didn't extract images.")
+            return
+
+        print(f"\n📋 Retrieving 5 random 'Image' type records from index:")
+        print("=" * 60)
+
+        # Get 5 random Image documents using function_score with random_score
         sample_response = es.search(
             index=index_name,
             body={
@@ -1169,58 +1263,74 @@ def verify_customer_support_results(job_id=None):
                 "_source": True,  # Get all fields
                 "query": {
                     "function_score": {
-                        "query": {"match_all": {}},
+                        "query": {
+                            "term": {
+                                "type": "Image"
+                            }
+                        },
                         "random_score": {}
                     }
                 }
             }
         )
 
-        # Pretty print each document and display images
+        if not sample_response['hits']['hits']:
+            print("❌ No Image type documents found in random sample.")
+            return
+
+        # Display each Image document with extracted image and description
         for i, hit in enumerate(sample_response['hits']['hits'], 1):
-            print(f"\n--- Record {i} ---")
+            print(f"\n{'='*20} IMAGE RECORD {i} {'='*20}")
             record = hit['_source']
             
-            # Check for base64 image in metadata
-            has_image = False
+            # Display the extracted base64 image first
+            image_displayed = False
             if 'metadata' in record and 'image_base64' in record['metadata']:
                 image_base64 = record['metadata']['image_base64']
                 if image_base64:
-                    has_image = True
-                    print(f"🖼️  Found base64 image in record {i}")
-                    
+                    print(f"🖼️  Extracted image:")
                     try:
                         # Display the image
                         image_data = base64.b64decode(image_base64)
                         display(Image(data=image_data))
-                        print(f"✅ Successfully displayed image from record {i}")
+                        print(f"✅ Successfully displayed extracted image from record {i}")
+                        image_displayed = True
                     except Exception as e:
-                        print(f"❌ Error displaying image from record {i}: {e}")
-                    
-                    # Display the text content associated with this image
-                    if 'text' in record:
-                        print(f"📝 Text content for this image:")
-                        print("-" * 40)
-                        print(record['text'])
-                        print("-" * 40)
-                    else:
-                        print("📝 No text content found for this image")
+                        print(f"❌ Error displaying extracted image from record {i}: {e}")
             
-            # Print the full record
+            if not image_displayed:
+                print("❌ No base64 image found in metadata")
+
+            # Display the AI-generated image description below the image
+            if 'text' in record and record['text']:
+                print(f"\n🤖 Image description:")
+                print("-" * 40)
+                print(record['text'])
+                print("-" * 40)
+            else:
+                print("❌ No image description found in 'text' field")
+
+            # Show key metadata
+            print(f"\n📋 Document metadata:")
+            metadata = record.get('metadata', {})
+            print(f"   📄 Filename: {metadata.get('filename', 'N/A')}")
+            print(f"   📖 Page: {metadata.get('page_number', 'N/A')}")
+            print(f"   🆔 Element ID: {record.get('element_id', 'N/A')}")
+            print(f"   📝 Type: {record.get('type', 'N/A')}")
+            
+            # Show full record structure (optional - can be commented out for cleaner output)
             print(f"\n📋 Full Record Structure:")
             pprint.pprint(record, depth=6, compact=False, sort_dicts=False)
-            
-            if has_image:
-                print(f"📷 Record {i} contains image data (displayed above)")
 
-        print(f"\n" + "=" * 50)
-        print("🎉 IMAGE-PIPELINE INDEX VERIFICATION COMPLETE")
-        print("=" * 50)
+        print(f"\n" + "=" * 70)
+        print("🎉 IMAGE-PIPELINE VERIFICATION COMPLETE")
+        print("=" * 70)
         print("✅ Index exists and contains processed documents")
-        print("✅ Random sample retrieved successfully")
-        print("🖼️  Base64 images displayed where available")
-        print("📝 Text content shown for each image")
-        print("✅ Ready for image processing queries!")
+        print(f"✅ Found {image_docs} Image type documents")
+        print("✅ Random Image sample retrieved successfully")
+        print("🖼️  Extracted base64 images displayed where available")
+        print("🤖 AI-generated image descriptions shown")
+        print("✅ Ready for image-based RAG queries!")
 
     except Exception as e:
         print(f"❌ Error verifying results: {e}")
@@ -1400,8 +1510,16 @@ def main():
     """Main pipeline execution for image processing"""
     print("🚀 Starting Image Processing Pipeline")
     
-    # Step 1: Create S3 source connector
-    print("\n🔗 Step 1: Creating S3 source connector")
+    # Step 1: Elasticsearch preprocessing - recreate fresh index
+    print("\n🔧 Step 1: Elasticsearch preprocessing")
+    print("-" * 50)
+    
+    if not run_elasticsearch_preprocessing():
+        print("❌ Failed to complete Elasticsearch preprocessing")
+        return
+    
+    # Step 2: Create S3 source connector
+    print("\n🔗 Step 2: Creating S3 source connector")
     print("-" * 50)
     
     s3_source_id = create_s3_source_connector()
@@ -1409,8 +1527,8 @@ def main():
         print("❌ Failed to create S3 source connector")
         return
     
-    # Step 2: Create Destination Connector
-    print("\n🎯 Step 2: Creating Elasticsearch destination connector")
+    # Step 3: Create Destination Connector
+    print("\n🎯 Step 3: Creating Elasticsearch destination connector")
     print("-" * 50)
     
     destination_id = create_elasticsearch_destination_connector()
@@ -1418,8 +1536,8 @@ def main():
         print("❌ Failed to create destination connector")
         return
     
-    # Step 3: Create Workflow
-    print("\n⚙️ Step 3: Creating image processing workflow")
+    # Step 4: Create Workflow
+    print("\n⚙️ Step 4: Creating image processing workflow")
     print("-" * 50)
     
     workflow_id = create_single_workflow(s3_source_id, destination_id)
@@ -1428,8 +1546,8 @@ def main():
         print("❌ Failed to create image processing workflow")
         return
     
-    # Step 4: Run Workflow
-    print("\n🚀 Step 4: Running workflow")
+    # Step 5: Run Workflow
+    print("\n🚀 Step 5: Running workflow")
     print("-" * 50)
     
     job_id = run_workflow(workflow_id, "S3 Image Processing")
@@ -1437,11 +1555,57 @@ def main():
         print("❌ Failed to start image processing workflow")
         return
 
-    # Step 5: Pipeline Summary
+    # Step 6: Pipeline Summary
     print_pipeline_summary(workflow_id, job_id)
     return job_id
 
 # Keep old main function commented for reference
+# def main():
+#     """Main pipeline execution for image processing"""
+#     print("🚀 Starting Image Processing Pipeline")
+#     
+#     # Step 1: Create S3 source connector
+#     print("\n🔗 Step 1: Creating S3 source connector")
+#     print("-" * 50)
+#     
+#     s3_source_id = create_s3_source_connector()
+#     if not s3_source_id:
+#         print("❌ Failed to create S3 source connector")
+#         return
+#     
+#     # Step 2: Create Destination Connector
+#     print("\n🎯 Step 2: Creating Elasticsearch destination connector")
+#     print("-" * 50)
+#     
+#     destination_id = create_elasticsearch_destination_connector()
+#     if not destination_id:
+#         print("❌ Failed to create destination connector")
+#         return
+#     
+#     # Step 3: Create Workflow
+#     print("\n⚙️ Step 3: Creating image processing workflow")
+#     print("-" * 50)
+#     
+#     workflow_id = create_single_workflow(s3_source_id, destination_id)
+#     
+#     if not workflow_id:
+#         print("❌ Failed to create image processing workflow")
+#         return
+#     
+#     # Step 4: Run Workflow
+#     print("\n🚀 Step 4: Running workflow")
+#     print("-" * 50)
+#     
+#     job_id = run_workflow(workflow_id, "S3 Image Processing")
+#     if not job_id:
+#         print("❌ Failed to start image processing workflow")
+#         return
+# 
+#     # Step 5: Pipeline Summary
+#     print_pipeline_summary(workflow_id, job_id)
+#     return job_id
+
+# Keep old hybrid pipeline main function commented for reference
 # def main():
 #     """Main pipeline execution"""
 #     print("🚀 Starting Hybrid RAG Pipeline")
@@ -1567,9 +1731,9 @@ except Exception as e:
     verify_customer_support_results() 
 
 # %% [markdown]
-# ### Unified Knowledge Base Results
+# ### Image Processing Results
 # 
-# After processing both data sources, the pipeline creates a unified `customer-support` index containing processed documents from both S3 PDFs and Elasticsearch sales records. The image below shows the structure of this consolidated knowledge base, ready for RAG queries.
+# After processing the S3 documents, the pipeline creates an `image-pipeline` index containing extracted images and their AI-generated descriptions. The image below shows an example of the processed data structure, including both the base64-encoded images and their corresponding text descriptions generated by the image enrichment workflow.
 
 # [[IMG:CUSTOMER_SUPPORT_INDEX]]  # Image disabled - use --include-images to enable
 

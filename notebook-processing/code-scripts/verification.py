@@ -13,8 +13,8 @@ def print_pipeline_summary(workflow_id, job_id):
 
 def verify_customer_support_results(job_id=None):
     """
-    Pull 5 random records from the image-pipeline index and prettyprint them.
-    Display any base64 images found in the records and show the associated text.
+    Pull 5 random records of type "Image" from the image-pipeline index and prettyprint them.
+    Display the extracted base64 images and their AI-generated text descriptions.
     
     Args:
         job_id (str, optional): If provided, will poll job status until completion before verification.
@@ -71,10 +71,29 @@ def verify_customer_support_results(job_id=None):
             print("💡 Check the Unstructured dashboard for job status.")
             return
 
-        print(f"\n📋 Retrieving 5 random records from index:")
-        print("=" * 50)
+        # First, let's check how many Image type documents we have
+        image_count_response = es.count(
+            index=index_name,
+            body={
+                "query": {
+                    "term": {
+                        "type": "Image"
+                    }
+                }
+            }
+        )
+        image_docs = image_count_response['count']
+        print(f"🖼️  Image type documents: {image_docs}")
 
-        # Get 5 random documents using function_score with random_score
+        if image_docs == 0:
+            print("❌ No 'Image' type documents found in the index.")
+            print("💡 This might indicate the workflow hasn't processed images yet or the partitioning strategy didn't extract images.")
+            return
+
+        print(f"\n📋 Retrieving 5 random 'Image' type records from index:")
+        print("=" * 60)
+
+        # Get 5 random Image documents using function_score with random_score
         sample_response = es.search(
             index=index_name,
             body={
@@ -82,58 +101,74 @@ def verify_customer_support_results(job_id=None):
                 "_source": True,  # Get all fields
                 "query": {
                     "function_score": {
-                        "query": {"match_all": {}},
+                        "query": {
+                            "term": {
+                                "type": "Image"
+                            }
+                        },
                         "random_score": {}
                     }
                 }
             }
         )
 
-        # Pretty print each document and display images
+        if not sample_response['hits']['hits']:
+            print("❌ No Image type documents found in random sample.")
+            return
+
+        # Display each Image document with extracted image and description
         for i, hit in enumerate(sample_response['hits']['hits'], 1):
-            print(f"\n--- Record {i} ---")
+            print(f"\n{'='*20} IMAGE RECORD {i} {'='*20}")
             record = hit['_source']
             
-            # Check for base64 image in metadata
-            has_image = False
+            # Display the extracted base64 image first
+            image_displayed = False
             if 'metadata' in record and 'image_base64' in record['metadata']:
                 image_base64 = record['metadata']['image_base64']
                 if image_base64:
-                    has_image = True
-                    print(f"🖼️  Found base64 image in record {i}")
-                    
+                    print(f"🖼️  Extracted image:")
                     try:
                         # Display the image
                         image_data = base64.b64decode(image_base64)
                         display(Image(data=image_data))
-                        print(f"✅ Successfully displayed image from record {i}")
+                        print(f"✅ Successfully displayed extracted image from record {i}")
+                        image_displayed = True
                     except Exception as e:
-                        print(f"❌ Error displaying image from record {i}: {e}")
-                    
-                    # Display the text content associated with this image
-                    if 'text' in record:
-                        print(f"📝 Text content for this image:")
-                        print("-" * 40)
-                        print(record['text'])
-                        print("-" * 40)
-                    else:
-                        print("📝 No text content found for this image")
+                        print(f"❌ Error displaying extracted image from record {i}: {e}")
             
-            # Print the full record
+            if not image_displayed:
+                print("❌ No base64 image found in metadata")
+
+            # Display the AI-generated image description below the image
+            if 'text' in record and record['text']:
+                print(f"\n🤖 Image description:")
+                print("-" * 40)
+                print(record['text'])
+                print("-" * 40)
+            else:
+                print("❌ No image description found in 'text' field")
+
+            # Show key metadata
+            print(f"\n📋 Document metadata:")
+            metadata = record.get('metadata', {})
+            print(f"   📄 Filename: {metadata.get('filename', 'N/A')}")
+            print(f"   📖 Page: {metadata.get('page_number', 'N/A')}")
+            print(f"   🆔 Element ID: {record.get('element_id', 'N/A')}")
+            print(f"   📝 Type: {record.get('type', 'N/A')}")
+            
+            # Show full record structure (optional - can be commented out for cleaner output)
             print(f"\n📋 Full Record Structure:")
             pprint.pprint(record, depth=6, compact=False, sort_dicts=False)
-            
-            if has_image:
-                print(f"📷 Record {i} contains image data (displayed above)")
 
-        print(f"\n" + "=" * 50)
-        print("🎉 IMAGE-PIPELINE INDEX VERIFICATION COMPLETE")
-        print("=" * 50)
+        print(f"\n" + "=" * 70)
+        print("🎉 IMAGE-PIPELINE VERIFICATION COMPLETE")
+        print("=" * 70)
         print("✅ Index exists and contains processed documents")
-        print("✅ Random sample retrieved successfully")
-        print("🖼️  Base64 images displayed where available")
-        print("📝 Text content shown for each image")
-        print("✅ Ready for image processing queries!")
+        print(f"✅ Found {image_docs} Image type documents")
+        print("✅ Random Image sample retrieved successfully")
+        print("🖼️  Extracted base64 images displayed where available")
+        print("🤖 AI-generated image descriptions shown")
+        print("✅ Ready for image-based RAG queries!")
 
     except Exception as e:
         print(f"❌ Error verifying results: {e}")
