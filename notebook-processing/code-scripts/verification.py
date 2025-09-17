@@ -70,27 +70,51 @@ def verify_customer_support_results(job_id=None):
             print("💡 Check the Unstructured dashboard for job status.")
             return
 
-        image_count_response = es.count(
+        # Get document type statistics
+        type_stats_response = es.search(
             index=index_name,
             body={
-                "query": {
-                    "term": {
-                        "type": "Image"
+                "size": 0,
+                "aggs": {
+                    "document_types": {
+                        "terms": {
+                            "field": "type",
+                            "size": 20
+                        }
                     }
                 }
             }
         )
-        image_docs = image_count_response['count']
-        print(f"🖼️  Image type documents: {image_docs}")
+        
+        print(f"\n📊 Document Type Statistics:")
+        print("-" * 40)
+        for bucket in type_stats_response['aggregations']['document_types']['buckets']:
+            doc_type = bucket['key']
+            count = bucket['doc_count']
+            print(f"  {doc_type}: {count} documents")
+        print("-" * 40)
 
-        if image_docs == 0:
-            print("❌ No 'Image' type documents found in the index.")
-            print("💡 This might indicate the workflow hasn't processed images yet or the partitioning strategy didn't extract images.")
-            return
+        # Check for documents with orig_elements (composite elements with images)
+        composite_with_images_response = es.count(
+            index=index_name,
+            body={
+                "query": {
+                    "bool": {
+                        "must": [
+                            {"term": {"type": "CompositeElement"}},
+                            {"exists": {"field": "metadata.orig_elements"}}
+                        ]
+                    }
+                }
+            }
+        )
+        composite_docs = composite_with_images_response['count']
+        print(f"🔗 CompositeElement documents with orig_elements: {composite_docs}")
 
-        print(f"\n📋 Retrieving 5 random 'Image' type records from index:")
+        print(f"\n📋 Retrieving 5 random CompositeElement records with orig_elements:")
         print("=" * 60)
 
+        # Now search for CompositeElement documents instead of Image documents
         sample_response = es.search(
             index=index_name,
             body={
@@ -99,8 +123,11 @@ def verify_customer_support_results(job_id=None):
                 "query": {
                     "function_score": {
                         "query": {
-                            "term": {
-                                "type": "Image"
+                            "bool": {
+                                "must": [
+                                    {"term": {"type": "CompositeElement"}},
+                                    {"exists": {"field": "metadata.orig_elements"}}
+                                ]
                             }
                         },
                         "random_score": {}
@@ -110,36 +137,44 @@ def verify_customer_support_results(job_id=None):
         )
 
         if not sample_response['hits']['hits']:
-            print("❌ No Image type documents found in random sample.")
+            print("❌ No CompositeElement documents with orig_elements found.")
             return
 
         for i, hit in enumerate(sample_response['hits']['hits'], 1):
-            print(f"\n{'='*20} IMAGE RECORD {i} {'='*20}")
+            print(f"\n{'='*20} COMPOSITE RECORD {i} {'='*20}")
             record = hit['_source']
 
-            image_displayed = False
-            if 'metadata' in record and 'image_base64' in record['metadata']:
-                image_base64 = record['metadata']['image_base64']
-                if image_base64:
-                    print(f"🖼️  Extracted image:")
+            # Look for images in orig_elements
+            orig_elements = record.get('metadata', {}).get('orig_elements', [])
+            images_found = []
+            
+            for element in orig_elements:
+                if element.get('type') == 'Image' and element.get('metadata', {}).get('image_base64'):
+                    images_found.append(element)
+
+            # Display images from orig_elements
+            if images_found:
+                print(f"🖼️  Found {len(images_found)} image(s) in orig_elements:")
+                for j, image_element in enumerate(images_found, 1):
                     try:
+                        image_base64 = image_element['metadata']['image_base64']
                         image_data = base64.b64decode(image_base64)
+                        filename = image_element.get('metadata', {}).get('filename', 'document')
+                        print(f"  Image {j} from {filename}:")
                         display(Image(data=image_data))
-                        print(f"✅ Successfully displayed extracted image from record {i}")
-                        image_displayed = True
                     except Exception as e:
-                        print(f"❌ Error displaying extracted image from record {i}: {e}")
+                        print(f"❌ Error displaying image {j}: {e}")
+            else:
+                print("❌ No images found in orig_elements")
 
-            if not image_displayed:
-                print("❌ No base64 image found in metadata")
-
+            # Display composite text content
             if 'text' in record and record['text']:
-                print(f"\n🤖 Image description:")
+                print(f"\n🤖 Composite text description:")
                 print("-" * 40)
                 print(record['text'])
                 print("-" * 40)
             else:
-                print("❌ No image description found in 'text' field")
+                print("❌ No composite text description found")
 
             print(f"\n📋 Document metadata:")
             metadata = record.get('metadata', {})
@@ -147,32 +182,40 @@ def verify_customer_support_results(job_id=None):
             print(f"   📖 Page: {metadata.get('page_number', 'N/A')}")
             print(f"   🆔 Element ID: {record.get('element_id', 'N/A')}")
             print(f"   📝 Type: {record.get('type', 'N/A')}")
+            print(f"   🔗 Orig Elements Count: {len(orig_elements)}")
 
             print(f"\n📋 Full Record Structure:")
             # Create a copy of the record for printing with cleaned up fields
             print_record = record.copy()
-            
+
             # Replace embeddings with placeholder
             if 'embeddings' in print_record:
                 print_record['embeddings'] = "[...]"
-            
-            # Replace base64 image data with placeholder
+
+            # Replace base64 image data in orig_elements with placeholder
             if 'metadata' in print_record and isinstance(print_record['metadata'], dict):
                 print_metadata = print_record['metadata'].copy()
-                if 'image_base64' in print_metadata:
-                    print_metadata['image_base64'] = "..."
+                if 'orig_elements' in print_metadata:
+                    cleaned_orig_elements = []
+                    for element in print_metadata['orig_elements']:
+                        clean_element = element.copy()
+                        if 'metadata' in clean_element and 'image_base64' in clean_element['metadata']:
+                            clean_element['metadata'] = clean_element['metadata'].copy()
+                            clean_element['metadata']['image_base64'] = "..."
+                        cleaned_orig_elements.append(clean_element)
+                    print_metadata['orig_elements'] = cleaned_orig_elements
                 print_record['metadata'] = print_metadata
-            
+
             pprint.pprint(print_record, depth=6, compact=False, sort_dicts=False)
 
         print(f"\n" + "=" * 70)
         print("🎉 IMAGE-PIPELINE VERIFICATION COMPLETE")
         print("=" * 70)
         print("✅ Index exists and contains processed documents")
-        print(f"✅ Found {image_docs} Image type documents")
-        print("✅ Random Image sample retrieved successfully")
-        print("🖼️  Extracted base64 images displayed where available")
-        print("🤖 AI-generated image descriptions shown")
+        print(f"✅ Found {composite_docs} CompositeElement documents with orig_elements")
+        print("✅ Random CompositeElement sample retrieved successfully")
+        print("🖼️  Extracted base64 images displayed from orig_elements where available")
+        print("🤖 Composite text descriptions shown")
         print("✅ Ready for image-based RAG queries!")
 
     except Exception as e:

@@ -26,6 +26,18 @@ def create_image_workflow_nodes():
         settings={}
     )
 
+    chunker_node = WorkflowNode(
+        name="Chunker",
+        subtype="chunk_by_character",
+        type="chunk",
+        settings={
+            "include_orig_elements": True,
+            "max_characters": 1500,
+            "new_after_n_chars": 1200,
+            "overlap": 100
+        }
+    )
+
     embedder_node = WorkflowNode(
         name="Embedder_Node",
         subtype="openai",
@@ -35,12 +47,12 @@ def create_image_workflow_nodes():
         }
     )
 
-    return fast_partitioner_workflow_node, image_description_enrichment_workflow_node, embedder_node
+    return fast_partitioner_workflow_node, image_description_enrichment_workflow_node, chunker_node, embedder_node
 
 def create_single_workflow(s3_source_id, destination_id):
     """Create a single workflow for S3 image processing."""
     try:
-        fast_partitioner_node, image_enrichment_node, embedder_node = create_image_workflow_nodes()
+        fast_partitioner_node, image_enrichment_node, chunker_node, embedder_node = create_image_workflow_nodes()
 
         with UnstructuredClient(api_key_auth=UNSTRUCTURED_API_KEY) as client:
             s3_workflow = CreateWorkflow(
@@ -51,6 +63,7 @@ def create_single_workflow(s3_source_id, destination_id):
                 workflow_nodes=[
                     fast_partitioner_node,
                     image_enrichment_node,
+                    chunker_node,
                     embedder_node
                 ]
             )

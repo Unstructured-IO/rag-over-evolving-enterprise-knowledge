@@ -218,7 +218,9 @@ WORKFLOW_NODES: |
   """
   ## Image Processing Pipeline
 
-  Configuring the three-stage pipeline: Hi-Res Partitioner → AI Image Description → Vector Embeddings.
+  Configuring the four-stage pipeline: Hi-Res Partitioner → AI Image Description → Chunker (with orig_elements) → Vector Embeddings.
+  
+  The chunker node uses `include_orig_elements: True` to preserve original image elements within composite documents, allowing access to both the combined text and individual image components.
   """
 
 RUN_WORKFLOW: |

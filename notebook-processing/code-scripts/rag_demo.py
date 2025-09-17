@@ -75,7 +75,7 @@ def create_agentic_rag_tools(rag_components):
     @tool
     def search_image_documents(question: str, k: int = 5) -> str:
         """
-        Search for documents of type 'Image' only.
+        Search for CompositeElement documents containing images in orig_elements.
         Use this when the user asks about visual content, images, charts, diagrams, graphs, 
         illustrations, pictures, or any visual elements.
         
@@ -101,7 +101,7 @@ def create_agentic_rag_tools(rag_components):
             embeddings = rag_components['embeddings']
             question_embedding = embeddings.embed_query(question)
             
-            # Search for Image type documents only
+            # Search for CompositeElement documents with orig_elements containing images
             search_body = {
                 "size": k,
                 "_source": True,
@@ -110,7 +110,12 @@ def create_agentic_rag_tools(rag_components):
                         "must": [
                             {
                                 "term": {
-                                    "type": "Image"
+                                    "type": "CompositeElement"
+                                }
+                            },
+                            {
+                                "exists": {
+                                    "field": "metadata.orig_elements"
                                 }
                             },
                             {
@@ -131,24 +136,32 @@ def create_agentic_rag_tools(rag_components):
             
             response = es.search(index="image-pipeline", body=search_body)
             
-            # Format results for Image type documents
+            # Format results for CompositeElement documents with images
             if response['hits']['hits']:
                 results = []
                 for i, hit in enumerate(response['hits']['hits'], 1):
                     source = hit['_source']
                     metadata = source.get('metadata', {})
+                    orig_elements = metadata.get('orig_elements', [])
                     
-                    result = f"Image Document {i}:\n"
-                    result += f"- Filename: {metadata.get('filename', 'N/A')}\n"
-                    result += f"- Page: {metadata.get('page_number', 'N/A')}\n"
-                    result += f"- Contains base64 image: {'Yes' if metadata.get('image_base64') else 'No'}\n"
-                    result += f"- AI Description: {source.get('text', 'No description available')}\n"
+                    # Count images in orig_elements
+                    image_count = sum(1 for elem in orig_elements if elem.get('type') == 'Image')
                     
-                    results.append(result)
+                    if image_count > 0:  # Only include documents that actually contain images
+                        result = f"Composite Document {i} (contains {image_count} image(s)):\n"
+                        result += f"- Filename: {metadata.get('filename', 'N/A')}\n"
+                        result += f"- Page: {metadata.get('page_number', 'N/A')}\n"
+                        result += f"- Total orig_elements: {len(orig_elements)}\n"
+                        result += f"- Composite Description: {source.get('text', 'No description available')}\n"
+                        
+                        results.append(result)
                 
-                return f"Found {len(results)} image documents:\n\n" + "\n---\n".join(results)
+                if results:
+                    return f"Found {len(results)} composite documents with images:\n\n" + "\n---\n".join(results)
+                else:
+                    return f"No composite documents with images found for query: '{question}'"
             else:
-                return f"No Image type documents found for query: '{question}'"
+                return f"No CompositeElement documents found for query: '{question}'"
             
         except Exception as e:
             return f"Error searching image documents: {e}"
@@ -316,25 +329,50 @@ def display_document_content(documents, question_num):
     images = []
     texts = []
     
-    # Collect all images and texts
+    # Collect all images and texts from documents
     for doc in documents:
         source = doc['_source']
         metadata = source.get('metadata', {})
         doc_type = source.get('type', 'Unknown')
         
-        # Collect images
-        if doc_type == "Image" and metadata.get('image_base64'):
+        # Handle CompositeElement documents with orig_elements
+        if doc_type == "CompositeElement":
+            orig_elements = metadata.get('orig_elements', [])
+            
+            # Look for images in orig_elements
+            for element in orig_elements:
+                if element.get('type') == 'Image' and element.get('metadata', {}).get('image_base64'):
+                    try:
+                        image_data = base64.b64decode(element['metadata']['image_base64'])
+                        filename = element.get('metadata', {}).get('filename', 'document')
+                        images.append((image_data, filename))
+                    except Exception as e:
+                        print(f"❌ Error processing image from orig_elements: {e}")
+            
+            # Use composite text content
+            text_content = source.get('text', '')
+            if text_content:
+                texts.append(text_content)
+        
+        # Handle legacy Image documents (if any still exist)
+        elif doc_type == "Image" and metadata.get('image_base64'):
             try:
                 image_data = base64.b64decode(metadata['image_base64'])
                 filename = metadata.get('filename', 'document')
                 images.append((image_data, filename))
             except Exception as e:
-                print(f"❌ Error processing image: {e}")
+                print(f"❌ Error processing direct image: {e}")
+            
+            # Use image text content
+            text_content = source.get('text', '')
+            if text_content:
+                texts.append(text_content)
         
-        # Collect text content
-        text_content = source.get('text', '')
-        if text_content:
-            texts.append(text_content)
+        # Handle other document types
+        else:
+            text_content = source.get('text', '')
+            if text_content:
+                texts.append(text_content)
     
     # Display images in a grid if multiple, single if one
     if images:
