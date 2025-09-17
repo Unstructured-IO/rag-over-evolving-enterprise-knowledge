@@ -764,15 +764,15 @@ def create_image_workflow_nodes():
         settings={
             "strategy": "hi_res",
             "exclude_elements": [
-                "NarrativeText",
-                "ListItem", 
-                "Title",
+                # "NarrativeText",
+                # "ListItem",
+                # "Title",
                 "Address",
-                "Table",
+                # "Table",
                 "PageBreak",
-                "Header",
-                "Footer",
-                "UncategorizedText",
+                # "Header",
+                # "Footer",
+                # "UncategorizedText",
                 "Formula",
                 "EmailAddress",
                 "PageNumber"
@@ -782,14 +782,26 @@ def create_image_workflow_nodes():
             ],
         }
     )
-    
+
     image_description_enrichment_workflow_node = WorkflowNode(
         name="Enrichment",
         subtype="openai_image_description",
         type="prompter",
         settings={}
     )
-    
+
+    # Chunking node commented out - keeping original Image elements instead of converting to CompositeElements
+    # chunk_node = WorkflowNode(
+    #     name="Chunker_Node",
+    #     subtype="chunk_by_title",
+    #     type="chunk",
+    #     settings={
+    #         "new_after_n_chars": 1500,
+    #         "max_characters": 2048,
+    #         "overlap": 0
+    #     }
+    # )
+
     embedder_node = WorkflowNode(
         name="Embedder_Node",
         subtype="openai",
@@ -798,14 +810,14 @@ def create_image_workflow_nodes():
             "model_name": "text-embedding-3-small"
         }
     )
-    
+
     return fast_partitioner_workflow_node, image_description_enrichment_workflow_node, embedder_node
 
 def create_single_workflow(s3_source_id, destination_id):
     """Create a single workflow for S3 image processing."""
     try:
         fast_partitioner_node, image_enrichment_node, embedder_node = create_image_workflow_nodes()
-        
+
         # Create single workflow for S3 images
         with UnstructuredClient(api_key_auth=UNSTRUCTURED_API_KEY) as client:
             s3_workflow = CreateWorkflow(
@@ -816,21 +828,22 @@ def create_single_workflow(s3_source_id, destination_id):
                 workflow_nodes=[
                     fast_partitioner_node,
                     image_enrichment_node,
+                    # chunk_node,  # Commented out - no chunking
                     embedder_node
                 ]
             )
-            
+
             s3_response = client.workflows.create_workflow(
                 request=CreateWorkflowRequest(
                     create_workflow=s3_workflow
                 )
             )
-        
+
         s3_workflow_id = s3_response.workflow_information.id
         print(f"✅ Created S3 image processing workflow: {s3_workflow_id}")
-        
+
         return s3_workflow_id
-        
+
     except Exception as e:
         print(f"❌ Error creating image processing workflow: {e}")
         return None
@@ -847,7 +860,7 @@ def create_single_workflow(s3_source_id, destination_id):
 #             "model": "gpt-4o",
 #         }
 #     )
-#     
+#
 #     chunk_node = WorkflowNode(
 #         name="Chunker_Node",
 #         subtype="chunk_by_title",
@@ -858,7 +871,7 @@ def create_single_workflow(s3_source_id, destination_id):
 #             "overlap": 0
 #         }
 #     )
-#     
+#
 #     embedder_node = WorkflowNode(
 #         name="Embedder_Node",
 #         subtype="openai",
@@ -867,21 +880,21 @@ def create_single_workflow(s3_source_id, destination_id):
 #             "model_name": "text-embedding-3-small"
 #         }
 #     )
-#     
+#
 #     ner_enrichment_node = WorkflowNode(
 #         name="NER_Enrichment",
 #         type="prompter",
 #         subtype="openai_ner",
 #         settings={}
 #     )
-#     
+#
 #     return vlm_partition_node, chunk_node, embedder_node, ner_enrichment_node
 
 # def create_parallel_workflows(s3_source_id, elasticsearch_source_id, destination_id):
 #     """Create separate workflows for S3 PDFs and Elasticsearch data that run in parallel."""
 #     try:
 #         vlm_partition_node, chunk_node, embedder_node, ner_enrichment_node = create_workflow_nodes()
-#         
+#
 #         # Create workflow for S3 PDFs
 #         s3_workflow_id = None
 #         if s3_source_id:
@@ -898,16 +911,16 @@ def create_single_workflow(s3_source_id, destination_id):
 #                         ner_enrichment_node
 #                     ]
 #                 )
-#                 
+#
 #                 s3_response = client.workflows.create_workflow(
 #                     request=CreateWorkflowRequest(
 #                         create_workflow=s3_workflow
 #                     )
 #                 )
-#             
+#
 #             s3_workflow_id = s3_response.workflow_information.id
 #             print(f"✅ Created S3 PDF workflow: {s3_workflow_id}")
-#         
+#
 #         # Create workflow for Elasticsearch sales data
 #         with UnstructuredClient(api_key_auth=UNSTRUCTURED_API_KEY) as client:
 #             es_workflow = CreateWorkflow(
@@ -922,18 +935,18 @@ def create_single_workflow(s3_source_id, destination_id):
 #                     ner_enrichment_node
 #                 ]
 #             )
-#             
+#
 #             es_response = client.workflows.create_workflow(
 #                 request=CreateWorkflowRequest(
 #                     create_workflow=es_workflow
 #                 )
 #             )
-#         
+#
 #         es_workflow_id = es_response.workflow_information.id
 #         print(f"✅ Created Elasticsearch sales workflow: {es_workflow_id}")
-#         
+#
 #         return s3_workflow_id, es_workflow_id
-#         
+#
 #     except Exception as e:
 #         print(f"❌ Error creating parallel workflows: {e}")
 #         return None, None
@@ -1754,198 +1767,489 @@ except Exception as e:
 # **Instructions**: Paste your OpenAI API key below to enable RAG demonstrations. This key will be used to power the language model that generates answers based on your retrieved documents.
 
 # %%
-# RAG Demonstration Configuration and Queries - COMMENTED OUT FOR IMAGE PROCESSING PIPELINE
-# import os
-# import json
-# 
-# # LangChain imports for RAG functionality
-# from langchain_elasticsearch import ElasticsearchStore
-# from langchain_openai import OpenAIEmbeddings, ChatOpenAI
-# from langchain_core.prompts import ChatPromptTemplate
-# from langchain_core.output_parsers import StrOutputParser
-# from langchain_core.runnables import RunnablePassthrough
-# 
-# print("🤖 RAG Query Demonstration Setup")
-# print("=" * 40)
-# 
-# if not OPENAI_API_KEY or OPENAI_API_KEY.startswith("your-"):
-#     print("⚠️ OpenAI API key not configured.")
-#     print("💡 Please set OPENAI_API_KEY in your .env file with your actual OpenAI API key.")
-#     print("📝 You can get one at: https://platform.openai.com/api-keys")
-# else:
-#     print("✅ OpenAI API key configured for RAG demonstrations")
-# 
-# def setup_rag_system():
-#     """Set up the RAG system with Elasticsearch and OpenAI."""
-#     try:
-#         # Initialize OpenAI embeddings
-#         embeddings = OpenAIEmbeddings(
-#             model="text-embedding-3-small",
-#             openai_api_key=OPENAI_API_KEY
-#         )
-#         
-#         # Initialize Elasticsearch vector store
-#         vector_store = ElasticsearchStore(
-#             es_url=ELASTICSEARCH_HOST,
-#             index_name="customer-support",
-#             embedding=embeddings,
-#             es_api_key=ELASTICSEARCH_API_KEY
-#         )
-#         
-#         # Initialize ChatOpenAI
-#         llm = ChatOpenAI(
-#             model="gpt-4o-mini",
-#             openai_api_key=OPENAI_API_KEY,
-#             temperature=0
-#         )
-#         
-#         print("✅ RAG system components initialized successfully")
-#         return {
-#             'vector_store': vector_store,
-#             'embeddings': embeddings,
-#             'llm': llm
-#         }
-#         
-#     except Exception as e:
-#         print(f"❌ Error setting up RAG system: {e}")
-#         print("💡 Make sure your Elasticsearch and OpenAI credentials are correct")
-#         return None
-# 
-# def demonstrate_hybrid_ner_queries(rag_components):
-#     """Demonstrate RAG queries that leverage NER-enhanced content."""
-#     vector_store = rag_components['vector_store']
-#     llm = rag_components['llm']
-#     
-#     print("\n🔍 Hybrid RAG Query Demonstrations")
-#     print("=" * 45)
-#     
-#     # Define RAG chain
-#     template = """Answer the question based only on the following context:
-# 
-# {context}
-# 
-# Question: {question}
-# 
-# Provide a comprehensive answer using only the information from the context. If the context doesn't contain enough information to fully answer the question, say so explicitly."""
-# 
-#     prompt = ChatPromptTemplate.from_template(template)
-#     
-#     def format_docs(docs):
-#         return "\n\n".join(doc.page_content for doc in docs)
-#     
-#     rag_chain = (
-#         {"context": vector_store.as_retriever(search_kwargs={"k": 5}) | format_docs, "question": RunnablePassthrough()}
-#         | prompt
-#         | llm
-#         | StrOutputParser()
-#     )
-#     
-#     # Test queries that leverage both data sources
-#     test_queries = [
-#         {
-#             "question": "What are the key safety considerations for headphone products?",
-#             "description": "Safety information from technical documents"
-#         },
-#         {
-#             "question": "Which customers have purchased noise-cancelling headphones recently?",
-#             "description": "Sales data with product information"
-#         },
-#         {
-#             "question": "What troubleshooting steps are recommended for connectivity issues?",
-#             "description": "Technical support procedures from manuals"
-#         },
-#         {
-#             "question": "How do sales trends correlate with specific product features mentioned in documentation?",
-#             "description": "Cross-source analysis combining sales and technical data"
-#         }
-#     ]
-#     
-#     for i, query in enumerate(test_queries, 1):
-#         print(f"\n📋 Query {i}: {query['description']}")
-#         print(f"❓ Question: {query['question']}")
-#         print("-" * 60)
-#         
-#         try:
-#             # Get relevant documents first
-#             docs = vector_store.similarity_search(query['question'], k=3)
-#             
-#             print("📄 Retrieved Documents:")
-#             for j, doc in enumerate(docs, 1):
-#                 content_preview = doc.page_content[:200] + "..." if len(doc.page_content) > 200 else doc.page_content
-#                 source_info = doc.metadata.get('data_source-url', doc.metadata.get('data_source-record_locator-index_name', 'Unknown'))
-#                 print(f"   {j}. Source: {source_info}")
-#                 print(f"      Content: {content_preview}")
-#             
-#             print(f"\n🤖 RAG Response:")
-#             response = rag_chain.invoke(query['question'])
-#             print(f"   {response}")
-#             
-#         except Exception as e:
-#             print(f"   ❌ Error processing query: {e}")
-#             print("   💡 This might indicate missing data or configuration issues")
-#     
-#     # Demonstrate source attribution
-#     print(f"\n🔍 Source Attribution Demonstration")
-#     print("=" * 40)
-#     
-#     attribution_query = "What product manuals are available and what sales data do we have?"
-#     print(f"❓ Question: {attribution_query}")
-#     print("-" * 60)
-#     
-#     try:
-#         docs = vector_store.similarity_search(attribution_query, k=8)
-#         
-#         # Group by source type
-#         pdf_docs = []
-#         sales_docs = []
-#         
-#         for doc in docs:
-#             metadata = doc.metadata
-#             if "data_source-url" in metadata and metadata["data_source-url"].startswith("s3://"):
-#                 pdf_docs.append(doc)
-#             elif "data_source-record_locator-index_name" in metadata:
-#                 sales_docs.append(doc)
-#         
-#         print(f"📊 Sources Found:")
-#         print(f"   📄 PDF Documents: {len(pdf_docs)}")
-#         print(f"   💼 Sales Records: {len(sales_docs)}")
-#         
-#         if pdf_docs:
-#             print(f"\n📄 PDF Document Sources:")
-#             for doc in pdf_docs[:3]:  # Show first 3
-#                 filename = doc.metadata.get('filename', 'Unknown')
-#                 url = doc.metadata.get('data_source-url', 'Unknown')
-#                 print(f"   • {filename} ({url})")
-#         
-#         if sales_docs:
-#             print(f"\n💼 Sales Record Sources:")
-#             for doc in sales_docs[:3]:  # Show first 3
-#                 index = doc.metadata.get('data_source-record_locator-index_name', 'Unknown')
-#                 print(f"   • Index: {index}")
-#     
-#     except Exception as e:
-#         print(f"❌ Error in source attribution demo: {e}")
-# 
-#     print("✅ Validated hybrid RAG architecture")
-# 
-# def run_rag_demonstration():
-#     """Run the RAG demonstration."""
-#     print("\n🚀 Starting Hybrid RAG Demonstration")
-#     print("=" * 50)
-#     
-#     rag_components = setup_rag_system()
-#     
-#     if rag_components:
-#         demonstrate_hybrid_ner_queries(rag_components)
-#     else:
-#         print("❌ RAG demonstration skipped due to configuration issues")
-# 
-# # Run the demonstration
-# run_rag_demonstration()
+import os
+import json
+import base64
+from IPython.display import Image, display
 
-# RAG demonstration temporarily disabled for image processing pipeline
-print("🤖 RAG demonstration temporarily disabled")
-print("💡 RAG functionality will be re-enabled in future iterations")
+# LangChain imports for RAG functionality
+from langchain_elasticsearch import ElasticsearchStore
+from langchain_openai import OpenAIEmbeddings, ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnablePassthrough
+from langchain_core.tools import tool
+from langchain.agents import create_openai_functions_agent, AgentExecutor
+
+print("🤖 Agentic Image-Enhanced RAG Query Demonstration Setup")
+print("=" * 60)
+
+if not OPENAI_API_KEY or OPENAI_API_KEY.startswith("your-"):
+    print("⚠️ OpenAI API key not configured.")
+    print("💡 Please set OPENAI_API_KEY in your .env file with your actual OpenAI API key.")
+    print("📝 You can get one at: https://platform.openai.com/api-keys")
+else:
+    print("✅ OpenAI API key configured for RAG demonstrations")
+
+def setup_image_rag_system():
+    """Set up the RAG system with Elasticsearch and OpenAI for image processing."""
+    try:
+        # Initialize OpenAI embeddings
+        embeddings = OpenAIEmbeddings(
+            model="text-embedding-3-small",
+            openai_api_key=OPENAI_API_KEY
+        )
+        
+        # Initialize Elasticsearch vector store for image-pipeline index
+        vector_store = ElasticsearchStore(
+            es_url=ELASTICSEARCH_HOST,
+            index_name="image-pipeline",
+            embedding=embeddings,
+            es_api_key=ELASTICSEARCH_API_KEY
+        )
+        
+        # Initialize ChatOpenAI
+        llm = ChatOpenAI(
+            model="gpt-4o-mini",
+            openai_api_key=OPENAI_API_KEY,
+            temperature=0
+        )
+        
+        print("✅ Agentic Image RAG system components initialized successfully")
+        return {
+            'vector_store': vector_store,
+            'embeddings': embeddings,
+            'llm': llm
+        }
+        
+    except Exception as e:
+        print(f"❌ Error setting up Agentic Image RAG system: {e}")
+        print("💡 Make sure your Elasticsearch and OpenAI credentials are correct")
+        return None
+
+def display_image_from_base64(image_base64, record_id):
+    """Display a base64 encoded image."""
+    try:
+        image_data = base64.b64decode(image_base64)
+        print(f"🖼️  Image from record {record_id}:")
+        display(Image(data=image_data))
+        return True
+    except Exception as e:
+        print(f"❌ Error displaying image from record {record_id}: {e}")
+        return False
+
+def create_agentic_rag_tools(rag_components):
+    """Create tools for the agentic RAG system."""
+    
+    @tool
+    def search_image_documents(question: str, k: int = 5) -> str:
+        """
+        Search for documents of type 'Image' only.
+        Use this when the user asks about visual content, images, charts, diagrams, graphs, 
+        illustrations, pictures, or any visual elements.
+        
+        Args:
+            question: The search query about visual content
+            k: Number of documents to retrieve (default 5)
+            
+        Returns:
+            String containing formatted results with image information
+        """
+        from elasticsearch import Elasticsearch
+        
+        es = Elasticsearch(
+            ELASTICSEARCH_HOST,
+            api_key=ELASTICSEARCH_API_KEY,
+            request_timeout=60,
+            max_retries=3,
+            retry_on_timeout=True
+        )
+        
+        try:
+            # Get embeddings for the question
+            embeddings = rag_components['embeddings']
+            question_embedding = embeddings.embed_query(question)
+            
+            # Search for Image type documents only
+            search_body = {
+                "size": k,
+                "_source": True,
+                "query": {
+                    "bool": {
+                        "must": [
+                            {
+                                "term": {
+                                    "type": "Image"
+                                }
+                            },
+                            {
+                                "script_score": {
+                                    "query": {"match_all": {}},
+                                    "script": {
+                                        "source": "cosineSimilarity(params.query_vector, 'embeddings') + 1.0",
+                                        "params": {
+                                            "query_vector": question_embedding
+                                        }
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+            
+            response = es.search(index="image-pipeline", body=search_body)
+            
+            # Format results for Image type documents
+            if response['hits']['hits']:
+                results = []
+                for i, hit in enumerate(response['hits']['hits'], 1):
+                    source = hit['_source']
+                    metadata = source.get('metadata', {})
+                    
+                    result = f"Image Document {i}:\n"
+                    result += f"- Filename: {metadata.get('filename', 'N/A')}\n"
+                    result += f"- Page: {metadata.get('page_number', 'N/A')}\n"
+                    result += f"- Contains base64 image: {'Yes' if metadata.get('image_base64') else 'No'}\n"
+                    result += f"- AI Description: {source.get('text', 'No description available')}\n"
+                    
+                    results.append(result)
+                
+                return f"Found {len(results)} image documents:\n\n" + "\n---\n".join(results)
+            else:
+                return f"No Image type documents found for query: '{question}'"
+            
+        except Exception as e:
+            return f"Error searching image documents: {e}"
+    
+    @tool
+    def search_text_documents(question: str, k: int = 5) -> str:
+        """
+        Search for text-based documents (any type except 'Image'). 
+        Use this when the user asks about textual content, written information, 
+        specifications, instructions, or general document content.
+        
+        Args:
+            question: The search query about textual content
+            k: Number of documents to retrieve (default 5)
+            
+        Returns:
+            String containing formatted results with text information
+        """
+        from elasticsearch import Elasticsearch
+        
+        es = Elasticsearch(
+            ELASTICSEARCH_HOST,
+            api_key=ELASTICSEARCH_API_KEY,
+            request_timeout=60,
+            max_retries=3,
+            retry_on_timeout=True
+        )
+        
+        try:
+            # Get embeddings for the question
+            embeddings = rag_components['embeddings']
+            question_embedding = embeddings.embed_query(question)
+            
+            # Search with type exclusion filter and vector similarity
+            search_body = {
+                "size": k,
+                "_source": True,
+                "query": {
+                    "bool": {
+                        "must": [
+                            {
+                                "script_score": {
+                                    "query": {"match_all": {}},
+                                    "script": {
+                                        "source": "cosineSimilarity(params.query_vector, 'embeddings') + 1.0",
+                                        "params": {
+                                            "query_vector": question_embedding
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "must_not": [
+                            {
+                                "term": {
+                                    "type": "Image"
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+            
+            response = es.search(index="image-pipeline", body=search_body)
+            
+            # Format results
+            results = []
+            for i, hit in enumerate(response['hits']['hits'], 1):
+                source = hit['_source']
+                metadata = source.get('metadata', {})
+                
+                result = f"Text Document {i}:\n"
+                result += f"- Filename: {metadata.get('filename', 'N/A')}\n"
+                result += f"- Page: {metadata.get('page_number', 'N/A')}\n"
+                result += f"- Type: {source.get('type', 'Unknown')}\n"
+                result += f"- Content: {source.get('text', 'No content available')[:300]}...\n"
+                
+                results.append(result)
+            
+            return f"Found {len(results)} text documents:\n\n" + "\n---\n".join(results)
+            
+        except Exception as e:
+            return f"Error searching text documents: {e}"
+    
+    @tool
+    def search_all_documents(question: str, k: int = 5) -> str:
+        """
+        Search across all document types without filtering. 
+        Use this when the user's query is general or when you need comprehensive results 
+        from both image and text documents.
+        
+        Args:
+            question: The general search query
+            k: Number of documents to retrieve (default 5)
+            
+        Returns:
+            String containing formatted results from all document types
+        """
+        from elasticsearch import Elasticsearch
+        
+        es = Elasticsearch(
+            ELASTICSEARCH_HOST,
+            api_key=ELASTICSEARCH_API_KEY,
+            request_timeout=60,
+            max_retries=3,
+            retry_on_timeout=True
+        )
+        
+        try:
+            # Get embeddings for the question
+            embeddings = rag_components['embeddings']
+            question_embedding = embeddings.embed_query(question)
+            
+            # Search all documents with vector similarity
+            search_body = {
+                "size": k,
+                "_source": True,
+                "query": {
+                    "script_score": {
+                        "query": {"match_all": {}},
+                        "script": {
+                            "source": "cosineSimilarity(params.query_vector, 'embeddings') + 1.0",
+                            "params": {
+                                "query_vector": question_embedding
+                            }
+                        }
+                    }
+                }
+            }
+            
+            response = es.search(index="image-pipeline", body=search_body)
+            
+            # Format results
+            results = []
+            for i, hit in enumerate(response['hits']['hits'], 1):
+                source = hit['_source']
+                metadata = source.get('metadata', {})
+                doc_type = source.get('type', 'Unknown')
+                
+                result = f"Document {i} (Type: {doc_type}):\n"
+                result += f"- Filename: {metadata.get('filename', 'N/A')}\n"
+                result += f"- Page: {metadata.get('page_number', 'N/A')}\n"
+                
+                if doc_type == "Image":
+                    result += f"- Visual Content: {'Available' if metadata.get('image_base64') else 'Not available'}\n"
+                    result += f"- Description: {source.get('text', 'No description available')}\n"
+                else:
+                    result += f"- Content: {source.get('text', 'No content available')[:300]}...\n"
+                
+                results.append(result)
+            
+            return f"Found {len(results)} documents of various types:\n\n" + "\n---\n".join(results)
+            
+        except Exception as e:
+            return f"Error searching all documents: {e}"
+    
+    return [search_image_documents, search_text_documents, search_all_documents]
+
+def display_document_content(documents, question_num):
+    """Display the actual document content (images and text) used for answering."""
+    print(f"\n📄 DOCUMENTS USED FOR QUESTION {question_num}:")
+    print("=" * 60)
+    
+    for i, doc in enumerate(documents, 1):
+        source = doc['_source']
+        metadata = source.get('metadata', {})
+        doc_type = source.get('type', 'Unknown')
+        
+        print(f"\n📋 Document {i} (Type: {doc_type}):")
+        print(f"   📁 File: {metadata.get('filename', 'N/A')}")
+        print(f"   📄 Page: {metadata.get('page_number', 'N/A')}")
+        
+        # Display image if available
+        if doc_type == "Image" and metadata.get('image_base64'):
+            try:
+                print(f"   🖼️  Extracted Image:")
+                image_data = base64.b64decode(metadata['image_base64'])
+                display(Image(data=image_data))
+            except Exception as e:
+                print(f"   ❌ Error displaying image: {e}")
+        
+        # Display text content
+        text_content = source.get('text', 'No text content available')
+        if text_content and text_content != 'No text content available':
+            print(f"   📝 Text Content:")
+            print(f"   {text_content}")
+        else:
+            print(f"   📝 No text content available")
+        
+        if i < len(documents):
+            print("   " + "-" * 50)
+
+def get_documents_for_query(question, rag_components, k=3):
+    """Get the actual documents that would be used to answer a query."""
+    from elasticsearch import Elasticsearch
+    
+    es = Elasticsearch(
+        ELASTICSEARCH_HOST,
+        api_key=ELASTICSEARCH_API_KEY,
+        request_timeout=60,
+        max_retries=3,
+        retry_on_timeout=True
+    )
+    
+    try:
+        # Get embeddings for the question
+        embeddings = rag_components['embeddings']
+        question_embedding = embeddings.embed_query(question)
+        
+        # Search all documents with vector similarity
+        search_body = {
+            "size": k,
+            "_source": True,
+            "query": {
+                "script_score": {
+                    "query": {"match_all": {}},
+                    "script": {
+                        "source": "cosineSimilarity(params.query_vector, 'embeddings') + 1.0",
+                        "params": {
+                            "query_vector": question_embedding
+                        }
+                    }
+                }
+            }
+        }
+        
+        response = es.search(index="image-pipeline", body=search_body)
+        return response['hits']['hits']
+        
+    except Exception as e:
+        print(f"❌ Error retrieving documents: {e}")
+        return []
+
+def demonstrate_agentic_rag_queries(rag_components):
+    """Demonstrate agentic RAG queries that intelligently choose retrieval strategy."""
+    llm = rag_components['llm']
+    
+    print("\n🤖 Agentic RAG Query Demonstrations")
+    print("=" * 50)
+    print("The agent will intelligently decide whether to search for images, text, or all documents based on your query.")
+    
+    # Create tools
+    tools = create_agentic_rag_tools(rag_components)
+    
+    # Create agent prompt
+    agent_prompt = ChatPromptTemplate.from_messages([
+        ("system", """You are an intelligent document search agent. You have access to three tools:
+
+1. search_image_documents: Use when users ask about visual content (images, charts, diagrams, graphs, illustrations, pictures, visual elements)
+2. search_text_documents: Use when users ask about textual content (written information, specifications, instructions, general text)
+3. search_all_documents: Use when the query is general or needs comprehensive results from both types
+
+Analyze the user's question and choose the most appropriate tool(s). After getting search results, provide a comprehensive answer based on the retrieved information.
+
+Always explain which search strategy you chose and why."""),
+        ("human", "{input}"),
+        ("placeholder", "{agent_scratchpad}")
+    ])
+    
+    # Create agent
+    agent = create_openai_functions_agent(llm, tools, agent_prompt)
+    agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True, max_iterations=3)
+    
+    # Test queries that require different strategies
+    test_queries = [
+        {
+            "question": "What visual charts or graphs are shown in the documents?",
+            "description": "Visual content query - should use image search"
+        },
+        {
+            "question": "What are the written specifications or technical details mentioned?",
+            "description": "Text content query - should use text search"
+        },
+        {
+            "question": "Give me an overview of all the content available in the documents",
+            "description": "General query - should use comprehensive search"
+        },
+        {
+            "question": "Are there any diagrams showing the product architecture, and what do the technical docs say about it?",
+            "description": "Mixed query - might use multiple search strategies"
+        }
+    ]
+    
+    for i, query in enumerate(test_queries, 1):
+        # Header bar for each question
+        print(f"\n{'='*80}")
+        print(f"🔍 QUESTION {i}: {query['question']}")
+        print(f"{'='*80}")
+        print(f"💭 Expected behavior: {query['description']}")
+        
+        try:
+            # Get the documents that will be used for this query
+            documents = get_documents_for_query(query['question'], rag_components, k=3)
+            
+            # Display the documents first
+            if documents:
+                display_document_content(documents, i)
+            else:
+                print(f"\n📄 DOCUMENTS USED FOR QUESTION {i}:")
+                print("=" * 60)
+                print("❌ No documents found for this query")
+            
+            print(f"\n🤖 AGENT RESPONSE FOR QUESTION {i}:")
+            print("=" * 60)
+            
+            # Let the agent decide and execute
+            result = agent_executor.invoke({"input": query['question']})
+            print(f"{result['output']}")
+            
+        except Exception as e:
+            print(f"❌ Error processing agentic query: {e}")
+            print("💡 This might indicate missing data or configuration issues")
+
+    print(f"\n{'='*80}")
+    print("✅ Agentic RAG demonstration completed")
+    print("💡 The agent intelligently chose different search strategies based on query type")
+    print(f"{'='*80}")
+
+def run_agentic_rag_demonstration():
+    """Run the agentic RAG demonstration."""
+    print("\n🚀 Starting Agentic Image-Enhanced RAG Demonstration")
+    print("=" * 70)
+    
+    rag_components = setup_image_rag_system()
+    
+    if rag_components:
+        demonstrate_agentic_rag_queries(rag_components)
+    else:
+        print("❌ Agentic RAG demonstration skipped due to configuration issues")
+
+# Run the demonstration
+run_agentic_rag_demonstration()
 
 # %% [markdown]
 # ## What You've Accomplished
