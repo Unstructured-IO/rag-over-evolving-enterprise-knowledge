@@ -309,28 +309,74 @@ def create_agentic_rag_tools(rag_components):
 
 def display_document_content(documents, question_num):
     """Display the actual document content (images and text) used for answering."""
-    print(f"\n📄 Retrieved Documents:")
+    from PIL import Image as PILImage
+    import io
+    from IPython.display import HTML
     
-    for i, doc in enumerate(documents, 1):
+    images = []
+    texts = []
+    
+    # Collect all images and texts
+    for doc in documents:
         source = doc['_source']
         metadata = source.get('metadata', {})
         doc_type = source.get('type', 'Unknown')
         
-        # Display image if available
+        # Collect images
         if doc_type == "Image" and metadata.get('image_base64'):
             try:
-                print(f"🖼️  Image from {metadata.get('filename', 'document')}:")
                 image_data = base64.b64decode(metadata['image_base64'])
-                display(Image(data=image_data))
+                filename = metadata.get('filename', 'document')
+                images.append((image_data, filename))
             except Exception as e:
-                print(f"❌ Error displaying image: {e}")
+                print(f"❌ Error processing image: {e}")
         
-        # Display text content
+        # Collect text content
         text_content = source.get('text', '')
         if text_content:
-            print(f"📝 Text: {text_content}")
-        
-        if i < len(documents):
+            texts.append(text_content)
+    
+    # Display images in a grid if multiple, single if one
+    if images:
+        if len(images) == 1:
+            print(f"🖼️  Image from {images[0][1]}:")
+            display(Image(data=images[0][0]))
+        else:
+            print(f"🖼️  Images ({len(images)} found):")
+            # Create HTML grid for multiple images
+            html_content = '<div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0;">'
+            for i, (image_data, filename) in enumerate(images):
+                try:
+                    # Convert to PIL Image to resize
+                    pil_img = PILImage.open(io.BytesIO(image_data))
+                    # Resize to max 300px width while maintaining aspect ratio
+                    if pil_img.width > 300:
+                        ratio = 300 / pil_img.width
+                        new_height = int(pil_img.height * ratio)
+                        pil_img = pil_img.resize((300, new_height), PILImage.Resampling.LANCZOS)
+                    
+                    # Convert back to base64
+                    buffer = io.BytesIO()
+                    pil_img.save(buffer, format='PNG')
+                    img_base64 = base64.b64encode(buffer.getvalue()).decode()
+                    
+                    html_content += f'''
+                    <div style="text-align: center; margin: 5px;">
+                        <img src="data:image/png;base64,{img_base64}" style="max-width: 300px; border: 1px solid #ddd; border-radius: 4px;">
+                        <div style="font-size: 12px; color: #666; margin-top: 5px;">{filename}</div>
+                    </div>
+                    '''
+                except Exception as e:
+                    html_content += f'<div style="color: red;">Error loading image from {filename}</div>'
+            
+            html_content += '</div>'
+            display(HTML(html_content))
+    
+    # Display text content
+    if texts:
+        print(f"📝 Text content:")
+        for text in texts:
+            print(f"• {text}")
             print()
 
 def get_documents_for_query(question, rag_components, k=3):
@@ -402,7 +448,7 @@ Always explain which search strategy you chose and why."""),
     
     # Create agent
     agent = create_openai_functions_agent(llm, tools, agent_prompt)
-    agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True, max_iterations=3)
+    agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=False, max_iterations=3)
     
     # Test queries that require different strategies
     test_queries = [
@@ -425,30 +471,29 @@ Always explain which search strategy you chose and why."""),
     ]
     
     for i, query in enumerate(test_queries, 1):
-        # Header bar for each question
+        # Clean question header
         print(f"\n{'='*80}")
-        print(f"🔍 QUESTION {i}: {query['question']}")
+        print(f"❓ {query['question']}")
         print(f"{'='*80}")
         
         try:
             # Get the documents that will be used for this query
             documents = get_documents_for_query(query['question'], rag_components, k=3)
             
-            # Display the documents first
+            # Display the source content used for the answer
             if documents:
                 display_document_content(documents, i)
             else:
-                print(f"\n📄 Retrieved Documents:")
-                print("❌ No documents found for this query")
+                print("📄 No relevant documents found")
             
-            print(f"\n🤖 Answer:")
-            
-            # Let the agent decide and execute
+            # Get the answer (silently, without showing agent steps)
             result = agent_executor.invoke({"input": query['question']})
+            
+            print(f"\n💬 Answer:")
             print(f"{result['output']}")
             
         except Exception as e:
-            print(f"❌ Error processing query: {e}")
+            print(f"❌ Error: {e}")
 
     print(f"\n{'='*80}")
     print("✅ Agentic RAG demonstration completed")
