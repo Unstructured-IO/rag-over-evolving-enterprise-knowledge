@@ -861,7 +861,21 @@ def verify_customer_support_results(job_id=None):
             print(f"   📝 Type: {record.get('type', 'N/A')}")
 
             print(f"\n📋 Full Record Structure:")
-            pprint.pprint(record, depth=6, compact=False, sort_dicts=False)
+            # Create a copy of the record for printing with cleaned up fields
+            print_record = record.copy()
+            
+            # Replace embeddings with placeholder
+            if 'embeddings' in print_record:
+                print_record['embeddings'] = "[...]"
+            
+            # Replace base64 image data with placeholder
+            if 'metadata' in print_record and isinstance(print_record['metadata'], dict):
+                print_metadata = print_record['metadata'].copy()
+                if 'image_base64' in print_metadata:
+                    print_metadata['image_base64'] = "..."
+                print_record['metadata'] = print_metadata
+            
+            pprint.pprint(print_record, depth=6, compact=False, sort_dicts=False)
 
         print(f"\n" + "=" * 70)
         print("🎉 IMAGE-PIPELINE VERIFICATION COMPLETE")
