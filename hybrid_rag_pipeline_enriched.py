@@ -875,8 +875,14 @@ def verify_customer_support_results(job_id=None):
             orig_elements = record.get('metadata', {}).get('orig_elements', [])
             images_found = []
             
+            # Debug: Check orig_elements structure
+            if not isinstance(orig_elements, list):
+                print(f"⚠️  Warning: orig_elements is not a list, it's {type(orig_elements)}")
+                orig_elements = []
+            
             for element in orig_elements:
-                if element.get('type') == 'Image' and element.get('metadata', {}).get('image_base64'):
+                # Ensure element is a dictionary before calling .get()
+                if isinstance(element, dict) and element.get('type') == 'Image' and element.get('metadata', {}).get('image_base64'):
                     images_found.append(element)
 
             # Display images from orig_elements
@@ -884,6 +890,10 @@ def verify_customer_support_results(job_id=None):
                 print(f"🖼️  Found {len(images_found)} image(s) in orig_elements:")
                 for j, image_element in enumerate(images_found, 1):
                     try:
+                        if not isinstance(image_element, dict):
+                            print(f"❌ Error: image_element {j} is not a dictionary: {type(image_element)}")
+                            continue
+                            
                         image_base64 = image_element['metadata']['image_base64']
                         image_data = base64.b64decode(image_base64)
                         filename = image_element.get('metadata', {}).get('filename', 'document')
@@ -925,11 +935,15 @@ def verify_customer_support_results(job_id=None):
                 if 'orig_elements' in print_metadata:
                     cleaned_orig_elements = []
                     for element in print_metadata['orig_elements']:
-                        clean_element = element.copy()
-                        if 'metadata' in clean_element and 'image_base64' in clean_element['metadata']:
-                            clean_element['metadata'] = clean_element['metadata'].copy()
-                            clean_element['metadata']['image_base64'] = "..."
-                        cleaned_orig_elements.append(clean_element)
+                        if isinstance(element, dict):
+                            clean_element = element.copy()
+                            if 'metadata' in clean_element and 'image_base64' in clean_element['metadata']:
+                                clean_element['metadata'] = clean_element['metadata'].copy()
+                                clean_element['metadata']['image_base64'] = "..."
+                            cleaned_orig_elements.append(clean_element)
+                        else:
+                            # If element is not a dict, just include it as-is
+                            cleaned_orig_elements.append(element)
                     print_metadata['orig_elements'] = cleaned_orig_elements
                 print_record['metadata'] = print_metadata
 
