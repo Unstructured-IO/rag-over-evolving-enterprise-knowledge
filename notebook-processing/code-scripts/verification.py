@@ -148,7 +148,25 @@ def verify_customer_support_results(job_id=None):
             orig_elements = record.get('metadata', {}).get('orig_elements', [])
             images_found = []
             
-            # Debug: Check orig_elements structure
+            # Handle the case where orig_elements is stored as a JSON string or compressed data
+            if isinstance(orig_elements, str):
+                try:
+                    import json
+                    # First try to parse as plain JSON
+                    orig_elements = json.loads(orig_elements)
+                except json.JSONDecodeError:
+                    try:
+                        # If that fails, try to decompress first (looks like base64 + compression)
+                        import base64
+                        import zlib
+                        compressed_data = base64.b64decode(orig_elements)
+                        decompressed_data = zlib.decompress(compressed_data)
+                        orig_elements = json.loads(decompressed_data.decode('utf-8'))
+                    except Exception:
+                        # If all else fails, skip this document's images
+                        orig_elements = []
+            
+            # Ensure orig_elements is a list
             if not isinstance(orig_elements, list):
                 print(f"⚠️  Warning: orig_elements is not a list, it's {type(orig_elements)}")
                 orig_elements = []

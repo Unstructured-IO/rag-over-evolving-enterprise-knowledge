@@ -12,6 +12,9 @@ from langchain_core.runnables import RunnablePassthrough
 from langchain_core.tools import tool
 from langchain.agents import create_openai_functions_agent, AgentExecutor
 
+# Environment variables are expected to be available in the global scope
+# (defined earlier in the notebook/script)
+
 print("🤖 Agentic Image-Enhanced RAG Query Demonstration Setup")
 print("=" * 60)
 
@@ -329,8 +332,18 @@ def display_document_content(documents, question_num):
     images = []
     texts = []
     
+
     # Collect all images and texts from documents
     for doc in documents:
+        # Handle the case where doc might be a string instead of a dict
+        if isinstance(doc, str):
+            print(f"⚠️ Warning: Expected document dict but got string: {doc[:100]}...")
+            continue
+            
+        if not isinstance(doc, dict) or '_source' not in doc:
+            print(f"⚠️ Warning: Document missing _source field: {type(doc)} - {doc}")
+            continue
+            
         source = doc['_source']
         metadata = source.get('metadata', {})
         doc_type = source.get('type', 'Unknown')
@@ -339,8 +352,36 @@ def display_document_content(documents, question_num):
         if doc_type == "CompositeElement":
             orig_elements = metadata.get('orig_elements', [])
             
+            # Handle the case where orig_elements is stored as a JSON string or compressed data
+            if isinstance(orig_elements, str):
+                try:
+                    import json
+                    # First try to parse as plain JSON
+                    orig_elements = json.loads(orig_elements)
+                except json.JSONDecodeError:
+                    try:
+                        # If that fails, try to decompress first (looks like base64 + compression)
+                        import base64
+                        import zlib
+                        compressed_data = base64.b64decode(orig_elements)
+                        decompressed_data = zlib.decompress(compressed_data)
+                        orig_elements = json.loads(decompressed_data.decode('utf-8'))
+                    except Exception:
+                        # If all else fails, skip this document's images
+                        orig_elements = []
+            
+            # Ensure orig_elements is a list
+            if not isinstance(orig_elements, list):
+                print(f"⚠️ Warning: orig_elements is not a list, it's {type(orig_elements)}")
+                orig_elements = []
+            
             # Look for images in orig_elements
             for element in orig_elements:
+                # Ensure element is a dictionary before calling .get()
+                if not isinstance(element, dict):
+                    print(f"⚠️ Warning: element is not a dict, it's {type(element)}: {element}")
+                    continue
+                    
                 if element.get('type') == 'Image' and element.get('metadata', {}).get('image_base64'):
                     try:
                         image_data = base64.b64decode(element['metadata']['image_base64'])
@@ -529,7 +570,7 @@ Always explain which search strategy you chose and why."""),
             
             print(f"\n💬 Answer:")
             print(f"{result['output']}")
-            
+                
         except Exception as e:
             print(f"❌ Error: {e}")
 

@@ -6,8 +6,8 @@
 
 # Elasticsearch Index Images
 SALES_RECORDS_CONSOLIDATED_INDEX: images/sales-records-consolidated.png
-PRODUCT_MANUAL_EXAMPLE: images/product-manual-example.png
-CUSTOMER_SUPPORT_INDEX: images/extracted-images-with-descriptions.png
+EXAMPLE_DOCUMENT_IMAGE: images/product-manual-example.png
+EXAMPLE_OUTPUT_IMAGE: images/extracted-images-with-descriptions.png
 
 # Example entries (uncomment and modify as needed):
 # ARCHITECTURE_DIAGRAM: images/architecture-diagram.png

@@ -1,4 +1,5 @@
 # Markdown blocks for enriching hybrid_rag_pipeline.py
+# Ordered to match the sequence in hybrid_rag_pipeline_modular.py
 
 INTRO: |
   """
@@ -90,6 +91,20 @@ AWS_S3_SETUP: |
   You'll need an AWS account with S3 access, an IAM user with S3 read permissions for your bucket, and access keys (Access Key ID and Secret Access Key).
   """
 
+EXAMPLE_DOCUMENT_CONTENT: |
+  """
+  ### Example Document Content
+  
+  The following image shows what a document being processed might look like. This demonstrates the type of visual-rich content that will be processed, with images extracted and AI-generated descriptions created for searchable visual knowledge.
+  """
+
+S3_SOURCE_CONNECTOR: |
+  """
+  ## S3 Source Connector
+
+  Creating the connection to your S3 document repository. This connector will authenticate with your bucket, discover PDF files, and stream them to the processing pipeline.
+  """
+
 ELASTICSEARCH_SETUP: |
   """
   ## Elasticsearch: Your Visual Knowledge Hub
@@ -99,30 +114,6 @@ ELASTICSEARCH_SETUP: |
   ### What You Need
 
   **Elasticsearch cluster** with API key authentication from Elastic Cloud (managed service). This gives you the reliability and scalability needed for enterprise image processing applications.
-
-  The pipeline uses the `image-pipeline` index as the destination for your visual knowledge base, containing extracted images, AI descriptions, and searchable metadata. The index is created automatically by the pipeline with optimized mappings for image processing workflows.
-
-  ### Why Image-Optimized Storage Matters
-
-  Traditional document storage treats images as binary attachments. For AI-powered image processing, we store base64-encoded image data alongside AI-generated descriptions, metadata, and vector embeddings. This approach ensures that when someone searches for "performance charts" or "architecture diagrams," they get both the visual content and contextual understanding in one result.
-
-  Example transformation:
-  ```
-  Before: [Binary image data, no searchable content]
-  After: {
-    "element_id": "img_001",
-    "type": "Image",
-    "text": "A bar chart showing quarterly performance metrics with revenue increasing 23% year-over-year",
-    "metadata": {
-      "filename": "Q4-report.pdf",
-      "page_number": 15,
-      "image_base64": "[base64 encoded image data]",
-      "image_mime_type": "image/png",
-      "filetype": "pdf"
-    },
-    "embeddings": [1536-dimensional vector for similarity search]
-  }
-  ```
 
   ### API Key Permissions
 
@@ -160,35 +151,14 @@ ELASTICSEARCH_SETUP: |
     }
   }
   ```
+  
+  The pipeline uses the `image-pipeline` index as the destination for your visual knowledge base, containing extracted images, AI descriptions, and searchable metadata. The index is created automatically by the pipeline with optimized mappings for image processing workflows.
 
-  **Fresh index on every run**: The pipeline recreates the `image-pipeline` index each time to ensure clean, consistent results for your image processing workflows.
-  """
+  ### Why Image-Optimized Storage Matters
 
-DATA_PREPARATION: |
-  """
-  ## Data Preparation: Validating Your S3 Source
+  Traditional document storage treats images as binary attachments. For AI-powered image processing, we store base64-encoded image data alongside AI-generated descriptions, metadata, and vector embeddings. This approach ensures that when someone searches for "performance charts" or "architecture diagrams," they get both the visual content and contextual understanding in one result.
 
-  Checking that your S3 bucket exists and contains PDF documents ready for processing.
-  """
-
-S3_SOURCE_CONNECTOR: |
-  """
-  ## S3 Source Connector
-
-  Creating the connection to your S3 document repository for the image processing pipeline.
-  """
-
-ES_DESTINATION_CONNECTOR: |
-  """
-  ## Elasticsearch Destination Connector
-
-  Creating the destination `image-pipeline` index for storing processed visual content and AI descriptions.
-
-  ### Preparing Your Elasticsearch Environment
-
-  Before processing begins, we recreate the `image-pipeline` index fresh for each run. This preparation step ensures a clean environment and prevents any issues from previous runs, giving you consistent results every time.
-
-  The destination index uses this structure optimized for image processing and RAG applications:
+  The destination index structure is structured for RAG applications:
   ```json
   {
     "element_id": "keyword",      // Unique element identifier
@@ -205,13 +175,48 @@ ES_DESTINATION_CONNECTOR: |
     "embeddings": "dense_vector"  // Vector embeddings for similarity search
   }
   ```
+
+  Example transformation:
+  ```
+  Before: [Binary image data, no searchable content]
+
+  After: {
+    "element_id": "uuid_001",
+    "type": "Image",
+    "text": "A bar chart showing quarterly performance metrics with revenue increasing 23% year-over-year",
+    "metadata": {
+      "filename": "Q4-report.pdf",
+      "page_number": 15,
+      "image_base64": "[base64 encoded image data]",
+      "image_mime_type": "image/png",
+      "filetype": "pdf"
+    },
+    "embeddings": [1536-dimensional vector for similarity search]
+  }
+  ```
+
+  **Fresh index on every run**: The pipeline recreates the `image-pipeline` index each time to ensure clean, consistent results for your image processing workflows.
   """
 
-CREATE_WORKFLOWS: |
+INDEX_PREPARATION: |
   """
-  ## Creating Your Image Processing Workflow
+  ## Index Preparation
 
-  Assembling the image extraction pipeline to connect S3 documents to the processing workflow.
+  Recreating the `image-pipeline` index with optimized mappings for the processing workflow.
+  """
+
+ES_DESTINATION_CONNECTOR: |
+  """
+  ## Elasticsearch Destination Connector
+
+  Creating the destination where processed images and AI-generated descriptions will be stored. The `image-pipeline` index will be recreated fresh for clean results.
+  """
+
+EXAMPLE_OUTPUT_STRUCTURE: |
+  """
+  ### Example Output Data Structure
+  
+  After processing, the pipeline creates an `image-pipeline` index containing extracted images and their AI-generated descriptions. The image below shows an example of what the processed data structure might look like, including both the base64-encoded images and their corresponding detailed text descriptions generated by the AI image enrichment workflow.
   """
 
 WORKFLOW_NODES: |
@@ -221,6 +226,13 @@ WORKFLOW_NODES: |
   Configuring the four-stage pipeline: Hi-Res Partitioner → AI Image Description → Chunker (with orig_elements) → Vector Embeddings.
   
   The chunker node uses `include_orig_elements: True` to preserve original image elements within composite documents, allowing access to both the combined text and individual image components.
+  """
+
+CREATE_WORKFLOWS: |
+  """
+  ## Creating Your Image Processing Workflow
+
+  Assembling the image extraction pipeline to connect S3 documents to the processing workflow.
   """
 
 RUN_WORKFLOW: |
@@ -237,42 +249,28 @@ JOB_MONITORING: |
   Jobs progress through scheduled, in-progress, completed, or failed states. The `poll_job_status` function checks status every 30 seconds and blocks execution until processing completes, so you can see exactly what's happening with your image extraction and AI description generation.
   """
 
-ES_PREPROCESSING: |
-  """
-  ## Index Preparation
-
-  Recreating the `image-pipeline` index with optimized mappings for the processing workflow.
-  """
-
-SUMMARY: |
+PIPELINE_SUMMARY: |
   """
   ## Pipeline Execution Summary
 
   The following summary displays all resources created during image processing pipeline setup: S3 data source path, connector IDs, workflow ID, job ID, and processing status.
   """
 
-VERIFICATION: |
+VERIFICATION_FUNCTIONS: |
   """
   ## Verifying Your Image Processing System
 
   After processing completes, we'll verify that visual content has been extracted and AI descriptions generated. The verification shows extracted image counts and confirms the data is ready for queries.
   """
 
-MAIN: |
+PIPELINE_ORCHESTRATION: |
   """
   ## Orchestrating Your Complete Image Pipeline
 
   The main function coordinates all pipeline steps in logical sequence: environment validation, S3 connector setup, workflow creation, execution, and summary reporting for your image extraction and description system.
   """
 
-EXECUTION_FLOW: |
-  """
-  ## Running Your Complete Image Pipeline
-
-  We'll execute the complete image processing pipeline by calling the main function to create all resources and start processing, then monitor the job until image extraction and AI description generation complete successfully.
-  """
-
-VERIFICATION_BLOCK_SETUP: |
+RESULTS_MONITORING: |
   """
   ## Monitoring Job Progress and Viewing Extracted Images
 
@@ -288,7 +286,7 @@ VERIFICATION_BLOCK_SETUP: |
   **Note**: The verification block will wait for job completion before displaying results, so you can run it immediately after the pipeline starts.
   """
 
-RAG_DEMO_SETUP: |
+VISUAL_RAG_INTRODUCTION: |
   """
   ## AI-Powered Visual Content Queries
 
@@ -301,16 +299,39 @@ RAG_DEMO_SETUP: |
   The demonstration shows intelligent image search and contextual responses about charts, diagrams, and visual content.
   """
 
-RAG_DEMO_CONFIG: |
+AI_AGENT_CONFIGURATION: |
   """
   ### AI Agent Configuration
 
   The OpenAI API key from your `.env` file will be used to power the AI agent that understands your questions about images and generates contextual responses based on your extracted visual content.
   """
 
+INTERACTIVE_QA_SETUP: |
+  """
+  ## Interactive Q&A Session
+  
+  Now that your image-enhanced RAG system is set up and populated with data, you can ask your own questions! The system intelligently searches through both textual content and AI-generated image descriptions to provide comprehensive answers.
+  
+  ### How to Use
+  
+  1. **Modify the question**: Edit the `user_question` variable below with your own question
+  2. **Run the cell**: Execute to get an AI-powered answer based on your documents
+  3. **Review sources**: See which specific documents and pages were used to generate the answer
+  
+  ### Example Questions You Can Ask
+  
+  - "What visual diagrams or charts are shown in the documents?"
+  - "What are the technical specifications mentioned?"
+  - "Show me information about product features and capabilities"
+  - "What safety instructions or warnings are provided?"
+  - "Are there any troubleshooting guides or error codes?"
+  
+  The system will automatically determine whether to search image descriptions, text content, or both based on your question.
+  """
+
 CONCLUSION: |
   """
-  ## What You've Accomplished
+  ## What You've Learned
 
   **AI-Powered Visual Intelligence**: You've learned how to extract images from complex PDF documents with high-resolution processing, generate searchable AI descriptions for visual content, and create vector embeddings for semantic image similarity search across your document collection.
 
@@ -327,20 +348,4 @@ CONCLUSION: |
   Ready to build your own AI-powered image processing system? [Sign up for a free trial](https://unstructured.io/?modal=try-for-free) and start transforming your visual content into intelligent, searchable knowledge.
 
   **Need help getting started?** Contact our team to schedule a demo and see how Unstructured can solve your specific visual content challenges.
-  """
-
-PRODUCT_MANUAL_EXAMPLE_CONTEXT: |
-  """
-  ### Example Document Content
-  
-  The following image shows what a document being processed might look like. This demonstrates the type of visual-rich content that will be processed, with images extracted and AI-generated descriptions created for searchable visual knowledge.
-  """
-
-
-
-CUSTOMER_SUPPORT_OUTPUT_CONTEXT: |
-  """
-  ### Example Output Data Structure
-  
-  After processing, the pipeline creates an `image-pipeline` index containing extracted images and their AI-generated descriptions. The image below shows an example of what the processed data structure might look like, including both the base64-encoded images and their corresponding detailed text descriptions generated by the AI image enrichment workflow.
   """
