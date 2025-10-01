@@ -10,7 +10,13 @@ WORKFLOWS: code-scripts/workflows.py
 EXECUTION: code-scripts/execution.py
 PREPROCESSING: code-scripts/preprocessing.py
 VERIFICATION: code-scripts/verification.py
-MAIN: code-scripts/main.py
+PREPROCESSING_EXEC: code-scripts/preprocessing_exec.py
+CREATE_CONNECTORS: code-scripts/create_connectors.py
+CREATE_WORKFLOW: code-scripts/create_workflow.py
+EXECUTE_WORKFLOW: code-scripts/execute_workflow.py
+DISPLAY_SUMMARY: code-scripts/display_summary.py
 RAG_DEMO: code-scripts/rag_demo.py
 VERIFICATION_BLOCK: code-scripts/verification_block.py
 INTERACTIVE_QA: code-scripts/interactive_qa.py
+GENERATE_DETAILED_SUMMARIES: code-scripts/generate_detailed_summaries.py
+GENERATE_EXECUTIVE_BRIEF: code-scripts/generate_executive_brief.py

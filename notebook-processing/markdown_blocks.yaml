@@ -3,47 +3,48 @@
 
 INTRO: |
   """
-  # Building an AI-Powered Image Extraction and Description System
+  # Building a High-Resolution Document Processing System
 
-  Enterprise documents are rich with both textual and visual information—technical diagrams, product photos, charts, illustrations, and descriptive text—but this valuable content remains largely inaccessible. When you need to find "all performance charts" or "product architecture diagrams," you're stuck manually scrolling through hundreds of pages.
+  Enterprise documents contain rich textual information across various formats—PDFs, HTML pages, technical documentation, and web content—but extracting this text with high fidelity while preserving document structure can be challenging. When you need to process diverse document types and maintain page-level organization, you need detailed processing that captures every element accurately.
 
   ## The Challenge
 
-  Traditional document processing focuses on basic text extraction, leaving visual elements as unstructured, unsearchable data. Both textual content and visual elements stay trapped in documents, making comprehensive insights hidden and decision-making lack full context.
+  Standard document processing can miss important structural details, lose table formatting, or merge content across pages inappropriately. For newsletter generation and document summarization, maintaining document structure and page boundaries is critical for creating coherent summaries.
 
   ## The Solution
 
-  Unstructured's AI-powered platform transforms how organizations extract and understand both textual and visual content at scale. Unlike basic extraction tools, it provides intelligent hi-resolution processing, AI-generated descriptions that make images searchable, comprehensive text extraction, and seamless integration with your existing infrastructure.
+  Unstructured's high-resolution (hi_res) processing strategy provides detailed document analysis with advanced table detection and structure preservation. Combined with page-based chunking, this approach maintains natural document boundaries while ensuring comprehensive text extraction and proper formatting.
 
   ## What We'll Build
 
-  In this tutorial, we'll create an intelligent document processing system that extracts both text and images from PDF documents in S3, generates AI-powered descriptions for visual content, and creates a searchable knowledge base.
+  In this tutorial, we'll create a document processing system that processes text content from both PDF documents and HTML files in S3 using high-resolution partitioning and page-based chunking, storing the structured text in a searchable knowledge base ready for summarization and newsletter generation.
 
   ```
   ┌─────────────────┐                           ┌─────────────────────────┐
-  │   S3 PDFs       │──── IMAGE WORKFLOW ──────▶│                         │
-  │ (Product Docs)  │                           │    Unstructured API     │
+  │   S3 Content    │──── HI-RES WORKFLOW ─────▶│                         │
+  │ (PDFs & HTML)   │                           │    Unstructured API     │
   └─────────────────┘                           │                         │
-                                                │  Hi-Res Partition →     │
-                                                │  AI Image Description → │
-                                                │  Vector Embeddings      │
+                                                │   Hi-Res Partitioning   │
+                                                │   • Table Detection     │
+                                                │   • Structure Preserv.  │
+                                                │   • Page Chunking       │
                                                 │                         │
                                                 └────────────┬────────────┘
                                                              │
                                                 ┌────────────▼────────────┐
-                                                │    image-pipeline       │
-                                                │   (Visual Knowledge)    │
+                                                │  scraped-publications   │
+                                                │  (Structured Content)   │
                                                 └─────────────────────────┘
   ```
 
-  By the end, you'll have a working system that can intelligently find and describe both textual and visual content, answer questions about diagrams and charts, and provide comprehensive insights about your document assets.
+  By the end, you'll have a working system that can process and extract structured text content from both PDF documents and HTML files, maintaining page boundaries for effective summarization and newsletter generation.
   """
 
 API_KEY_SETUP: |
   """
   ## Getting Started: Your Unstructured API Key
 
-  You'll need an Unstructured API key to access the AI-powered image processing platform.
+  You'll need an Unstructured API key to access the auto document processing platform.
 
   ### Sign Up and Get Your API Key
 
@@ -73,20 +74,20 @@ DEPENDENCIES_EXPLANATION: |
   """
   ### Installing Required Dependencies
 
-  Installing the Python packages needed: Unstructured client, Elasticsearch connector, AWS SDK, OpenAI integration, and image processing dependencies.
+  Installing the Python packages needed: Unstructured client, MongoDB connector, AWS SDK, OpenAI integration, and document processing dependencies.
   """
 
 AWS_S3_SETUP: |
   """
   ## AWS S3: Your Document Repository
 
-  Now that we have our environment configured, let's set up the data source for our image extraction system. Your PDF documents need to be accessible via S3, where your product manuals, technical documentation, and other visual-rich content lives, waiting to be processed into searchable visual knowledge.
+  Now that we have our environment configured, let's set up the data source for our auto document processing system. Your PDF documents and HTML files need to be accessible via S3, where your product manuals, technical documentation, web content, and other document types live, waiting to be processed into searchable text content.
 
   ### What You Need
 
-  **An existing S3 bucket** containing the PDF documents you want to process for image extraction. For this tutorial, we'll use sample product manuals with rich visual content, but in production, this would be your actual business documents.
+  **An existing S3 bucket** containing the documents you want to process with auto partitioning. This can include PDF documents, HTML files, or other supported document formats. For this tutorial, we'll use sample documents, but in production, this would be your actual business documents.
 
-  > **Note**: This tutorial assumes you have an existing S3 bucket with PDF documents containing images. For detailed S3 setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/api-services/source-connectors/s3).
+  > **Note**: This tutorial assumes you have an existing S3 bucket with documents in supported formats (PDF, HTML, etc.). For detailed S3 setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/api-services/source-connectors/s3).
 
   You'll need an AWS account with S3 access, an IAM user with S3 read permissions for your bucket, and access keys (Access Key ID and Secret Access Key).
   """
@@ -103,185 +104,199 @@ S3_SOURCE_CONNECTOR: |
   ## S3 Source Connector
 
   Creating the connection to your S3 document repository. This connector will authenticate with your bucket, discover PDF files, and stream them to the processing pipeline.
+  
+  **Recursive Processing**: The connector is configured with `recursive: true` to access files within nested folder structures, ensuring comprehensive document discovery across your entire S3 bucket hierarchy.
   """
 
 ELASTICSEARCH_SETUP: |
   """
-  ## Elasticsearch: Your Visual Knowledge Hub
+  ## MongoDB: Your Document Database
 
-  Elasticsearch serves as the destination where our processed visual content will be stored. Unlike traditional document storage, this will be a specialized index optimized for image metadata, AI-generated descriptions, and vector-based similarity search of visual content.
+  MongoDB serves as the destination where our processed content will be stored. This NoSQL database will store the extracted text content, metadata, and document structure from PDFs and HTML files processed through the pipeline.
 
   ### What You Need
 
-  **Elasticsearch cluster** with API key authentication from Elastic Cloud (managed service). This gives you the reliability and scalability needed for enterprise image processing applications.
+  **MongoDB Atlas cluster** with connection string authentication. MongoDB Atlas is a fully managed cloud database service that provides reliability, scalability, and flexible document storage for AI-powered applications.
 
-  ### API Key Permissions
+  ### MongoDB Requirements
 
-  Your Elasticsearch API key needs these permissions:
+  Your MongoDB setup needs:
 
+  - A MongoDB Atlas cluster (M10+ tier recommended for production, M0 free tier for testing)
+  - Network access configured to allow connections from your application
+  - Database user with read/write permissions
+  - Connection string with proper authentication credentials
+
+  ### Why MongoDB for Newsletter Pipeline
+
+  MongoDB's flexible document structure is ideal for storing diverse content types from multiple sources (ArXiv papers, blog posts, etc.). Each document in the collection contains the full text content and metadata (source, date, URL) ready for summarization.
+
+  The destination collection structure is optimized for newsletter generation:
   ```json
   {
-    "image-pipeline-access": {
-      "cluster": [
-        "monitor"
-      ],
-      "indices": [
-        {
-          "names": [
-            "image-pipeline"
-          ],
-          "privileges": [
-            "create_index",
-            "delete_index",
-            "manage",
-            "write",
-            "read",
-            "view_index_metadata",
-            "monitor"
-          ],
-          "allow_restricted_indices": false
-        }
-      ],
-      "applications": [],
-      "run_as": [],
-      "metadata": {},
-      "transient_metadata": {
-        "enabled": true
-      }
+    "_id": "unique_identifier",
+    "element_id": "element_uuid",
+    "type": "NarrativeText",
+    "text": "Full text content from document",
+    "metadata": {
+      "filename": "arxiv_paper.pdf",
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/...",
+      "downloaded_at": "2025-09-30T...",
+      "processed_at": "2025-09-30T...",
+      "filetype": "pdf",
+      "page_number": 1,
+      "languages": ["en"]
     }
   }
   ```
-  
-  The pipeline uses the `image-pipeline` index as the destination for your visual knowledge base, containing extracted images, AI descriptions, and searchable metadata. The index is created automatically by the pipeline with optimized mappings for image processing workflows.
 
-  ### Why Image-Optimized Storage Matters
-
-  Traditional document storage treats images as binary attachments. For AI-powered image processing, we store base64-encoded image data alongside AI-generated descriptions, metadata, and vector embeddings. This approach ensures that when someone searches for "performance charts" or "architecture diagrams," they get both the visual content and contextual understanding in one result.
-
-  The destination index structure is structured for RAG applications:
-  ```json
-  {
-    "element_id": "keyword",      // Unique element identifier
-    "type": "keyword",            // Document type (e.g., "Image")
-    "text": "text",              // AI-generated image descriptions
-    "metadata": {
-      "filename": "keyword",      // Source document filename
-      "page_number": "integer",   // Page number from PDF
-      "image_base64": "text",     // Base64-encoded image data
-      "image_mime_type": "keyword", // Image format (jpeg, png, etc.)
-      "filetype": "keyword",      // Source file type
-      "languages": "keyword"      // Detected languages
-    },
-    "embeddings": "dense_vector"  // Vector embeddings for similarity search
-  }
+  Example document transformation:
   ```
-
-  Example transformation:
-  ```
-  Before: [Binary image data, no searchable content]
+  Before: [PDF file in S3: arxiv_2501.12345.pdf]
 
   After: {
-    "element_id": "uuid_001",
-    "type": "Image",
-    "text": "A bar chart showing quarterly performance metrics with revenue increasing 23% year-over-year",
+    "_id": "uuid_001",
+    "type": "Title",
+    "text": "Advanced Techniques in Large Language Model Training",
     "metadata": {
-      "filename": "Q4-report.pdf",
-      "page_number": 15,
-      "image_base64": "[base64 encoded image data]",
-      "image_mime_type": "image/png",
+      "filename": "arxiv_2501.12345.pdf",
+      "source": "arxiv",
+      "arxiv_id": "2501.12345",
+      "downloaded_at": "2025-09-25T10:30:00Z",
       "filetype": "pdf"
-    },
-    "embeddings": [1536-dimensional vector for similarity search]
+    }
   }
   ```
 
-  **Fresh index on every run**: The pipeline recreates the `image-pipeline` index each time to ensure clean, consistent results for your image processing workflows.
-  """
-
-INDEX_PREPARATION: |
-  """
-  ## Index Preparation
-
-  Recreating the `image-pipeline` index with optimized mappings for the processing workflow.
+  **Clean collection on every run**: The pipeline clears the collection before processing to ensure fresh data for each newsletter generation cycle.
   """
 
 ES_DESTINATION_CONNECTOR: |
   """
-  ## Elasticsearch Destination Connector
+  ## MongoDB Destination Connector
 
-  Creating the destination where processed images and AI-generated descriptions will be stored. The `image-pipeline` index will be recreated fresh for clean results.
+  Creating the destination where processed documents will be stored. Your configured MongoDB collection will receive the extracted text content, metadata, and document structure ready for newsletter generation.
   """
 
 EXAMPLE_OUTPUT_STRUCTURE: |
   """
   ### Example Output Data Structure
   
-  After processing, the pipeline creates an `image-pipeline` index containing extracted images and their AI-generated descriptions. The image below shows an example of what the processed data structure might look like, including both the base64-encoded images and their corresponding detailed text descriptions generated by the AI image enrichment workflow.
+  After processing, the pipeline creates a MongoDB collection containing extracted text content and metadata from documents. The processed data includes element types (Title, NarrativeText, ListItem, etc.), full text content, source metadata, and processing timestamps for downstream summarization and newsletter generation.
   """
 
 WORKFLOW_NODES: |
   """
-  ## Image Processing Pipeline
+  ## Document Processing Pipeline
 
-  Configuring the four-stage pipeline: Hi-Res Partitioner → AI Image Description → Chunker (with orig_elements) → Vector Embeddings.
+  Configuring the two-stage pipeline: Hi-Res Partitioning → Page Chunking.
   
-  The chunker node uses `include_orig_elements: True` to preserve original image elements within composite documents, allowing access to both the combined text and individual image components.
+  The pipeline uses Unstructured's hi_res strategy for detailed document analysis with advanced table detection, then chunks content by page to preserve document structure for downstream summarization and newsletter generation.
+  
+  **Stage 1 - High-Resolution Partitioning:**
+  - **Strategy**: `hi_res` for detailed document processing
+  - **Table Detection**: `pdf_infer_table_structure=True` for accurate table extraction
+  - **Page Breaks**: `include_page_breaks=True` to maintain document structure
+  - **Text-Focused**: Excludes images, page numbers, and formatting elements
+  - **Output**: Individual elements (Title, NarrativeText, Table, etc.) with metadata
+  
+  **Stage 2 - Page-Based Chunking:**
+  - **Strategy**: `chunk_by_page` to maintain natural page boundaries
+  - **Original Elements**: `include_orig_elements=False` for cleaner output
+  - **Max Characters**: `max_characters=6000` for manageable chunk sizes
+  - **Output**: Page-level chunks (up to 6k characters) ideal for summarization and newsletter generation
+  - **MongoDB Storage**: Structured chunks stored in MongoDB for downstream processing
   """
 
 CREATE_WORKFLOWS: |
   """
-  ## Creating Your Image Processing Workflow
+  ## Creating Your Document Processing Workflow
 
-  Assembling the image extraction pipeline to connect S3 documents to the processing workflow.
+  Assembling the high-resolution processing pipeline to connect S3 documents to the processing workflow. This two-stage workflow uses hi_res partitioning for detailed analysis and page-based chunking to preserve document structure for effective summarization.
   """
 
 RUN_WORKFLOW: |
   """
-  ## Starting Your Image Processing Job
+  ## Starting Your Document Processing Job
 
-  With our workflow configured, it's time to put it into action. This step submits the image processing workflow to the Unstructured API and returns a job ID for monitoring the extraction and description process.
+  With our workflow configured, it's time to put it into action. This step submits the auto partitioning workflow to the Unstructured API and returns a job ID for monitoring the document processing and text extraction.
   """
 
 JOB_MONITORING: |
   """
-  ## Monitoring Your Image Processing Progress
+  ## Monitoring Your Document Processing Progress
 
-  Jobs progress through scheduled, in-progress, completed, or failed states. The `poll_job_status` function checks status every 30 seconds and blocks execution until processing completes, so you can see exactly what's happening with your image extraction and AI description generation.
+  Jobs progress through scheduled, in-progress, completed, or failed states. The `poll_job_status` function checks status every 30 seconds and blocks execution until processing completes, so you can see exactly what's happening with your auto partitioning and text extraction.
   """
 
 PIPELINE_SUMMARY: |
   """
   ## Pipeline Execution Summary
 
-  The following summary displays all resources created during image processing pipeline setup: S3 data source path, connector IDs, workflow ID, job ID, and processing status.
+  The following summary displays all resources created during document processing pipeline setup: S3 data source path, connector IDs, workflow ID, job ID, and processing status.
   """
 
 VERIFICATION_FUNCTIONS: |
   """
-  ## Verifying Your Image Processing System
+  ## Verifying Your Document Processing System
 
-  After processing completes, we'll verify that visual content has been extracted and AI descriptions generated. The verification shows extracted image counts and confirms the data is ready for queries.
+  After processing completes, we'll verify that content has been extracted and processed through auto partitioning. The verification shows extracted text element counts, confirming the data is ready for further analysis.
   """
 
 PIPELINE_ORCHESTRATION: |
   """
-  ## Orchestrating Your Complete Image Pipeline
+  ## Orchestrating Your Complete Document Processing Pipeline
 
-  The main function coordinates all pipeline steps in logical sequence: environment validation, S3 connector setup, workflow creation, execution, and summary reporting for your image extraction and description system.
+  We'll now execute the pipeline in distinct steps, allowing you to monitor progress at each stage: preprocessing, connector setup, workflow creation, execution, and results validation.
+  """
+
+STEP_PREPROCESSING: |
+  """
+  ### Step 1: MongoDB Preprocessing
+  
+  First, we validate the MongoDB connection and prepare the collection for processing.
+  """
+
+STEP_CONNECTORS: |
+  """
+  ### Step 2-3: Create Data Connectors
+  
+  Next, we create the connectors that link your S3 content bucket to MongoDB storage.
+  """
+
+STEP_WORKFLOW: |
+  """
+  ### Step 4: Create Processing Workflow
+  
+  Now we'll create the document processing workflow with high-resolution partitioning and page-based chunking.
+  """
+
+STEP_EXECUTION: |
+  """
+  ### Step 5: Execute Workflow
+  
+  Run the workflow to start processing your documents.
+  """
+
+STEP_SUMMARY: |
+  """
+  ### Step 6: Pipeline Summary
+  
+  Display the pipeline configuration and job information.
   """
 
 RESULTS_MONITORING: |
   """
-  ## Monitoring Job Progress and Viewing Extracted Images
+  ## Monitoring Job Progress and Viewing Processed Documents
 
-  The code above starts your image processing pipeline and returns a job ID. Now run the verification block below to monitor the job progress and view the extracted visual content, including the AI-generated descriptions.
+  The code above starts your document processing pipeline and returns a job ID. Now run the verification block below to monitor the job progress and confirm the processed content has been stored in your MongoDB collection.
 
   This verification process will:
   - Poll the job status until completion
-  - Retrieve 5 random processed image records from the `image-pipeline` index
-  - Display the extracted base64-encoded images inline
-  - Show the AI-generated descriptions for each image
-  - Present the complete document structure and metadata
+  - Confirm successful data storage in your MongoDB collection
+  - Display pipeline completion status and collection information
+  - Validate that documents and metadata are ready for retrieval and summarization
 
   **Note**: The verification block will wait for job completion before displaying results, so you can run it immediately after the pipeline starts.
   """
@@ -329,23 +344,90 @@ INTERACTIVE_QA_SETUP: |
   The system will automatically determine whether to search image descriptions, text content, or both based on your question.
   """
 
+NEWSLETTER_GENERATION_INTRO: |
+  """
+  ## Generating AI Newsletters from Processed Documents
+  
+  Now that your documents are processed and stored in MongoDB, you can generate AI-powered newsletters! This section demonstrates how to:
+  - Retrieve documents from MongoDB
+  - Generate detailed summaries for each document
+  - Create an executive brief highlighting the most important developments
+  
+  You can customize the prompts below to control the style, length, and focus of the generated content.
+  """
+
+DETAILED_SUMMARY_INTRO: |
+  """
+  ### Part 1: Generate Detailed Document Summaries
+  
+  This cell retrieves all processed documents from MongoDB, groups them by filename, and generates a detailed summary for each document. 
+  
+  **Customize Your Summary Prompt**: Edit the `SUMMARY_INSTRUCTIONS` variable below to control:
+  - Length (e.g., "Maximum 10 sentences")
+  - Focus (e.g., "Focus on business applications" or "Emphasize technical innovations")
+  - Tone (e.g., "Write for executives" or "Write for researchers")
+  - Style (e.g., "Be concise" or "Provide comprehensive details")
+  
+  The summaries will be printed below so you can iterate on your prompt.
+  """
+
+EXECUTIVE_BRIEF_INTRO: |
+  """
+  ### Part 2: Generate Executive Brief Newsletter
+  
+  This cell takes all the detailed summaries and synthesizes them into a concise executive brief (~700 words) highlighting the most significant developments.
+  
+  **Customize Your Executive Brief Prompt**: Edit the `EXECUTIVE_BRIEF_INSTRUCTIONS` variable below to control:
+  - Target length (e.g., "approximately 500 words" or "approximately 1000 words")
+  - Focus areas (e.g., "competitive landscape" or "emerging technologies")
+  - Target audience (e.g., "C-suite executives" or "technical founders")
+  - Structure (e.g., "3 main sections" or "bullet point format")
+  
+  The executive brief will be printed below so you can refine your prompt to get the perfect newsletter.
+  """
+
 CONCLUSION: |
   """
   ## What You've Learned
 
-  **AI-Powered Visual Intelligence**: You've learned how to extract images from complex PDF documents with high-resolution processing, generate searchable AI descriptions for visual content, and create vector embeddings for semantic image similarity search across your document collection.
+  **Document Processing Pipeline**: You've learned how to process PDF documents and HTML files with high-resolution partitioning, maintain page boundaries with page-based chunking, and store structured content in MongoDB for downstream applications.
 
-  **Unstructured API Capabilities**: You've experienced intelligent image detection and extraction from PDFs, AI-powered image description generation using advanced vision models, optimized storage and indexing for visual content search, and seamless integration with your existing document workflows.
+  **Unstructured API Capabilities**: You've experienced intelligent document processing with hi_res strategy, advanced table detection and structure preservation, flexible chunking strategies for optimal text organization, and seamless integration with MongoDB for document storage.
 
-  **Visual RAG System Architecture**: You've built a specialized image processing pipeline for scalability and reliability, AI-generated descriptions that make images searchable through natural language, intelligent agent systems that understand visual content queries, and vector-based similarity search for finding related visual content.
+  **AI-Powered Newsletter Generation**: You've built a complete system for retrieving processed documents from MongoDB, generating detailed summaries with customizable prompts, creating executive briefs that highlight key developments, and iterating on prompts to perfect your newsletter content.
 
   ### Ready to Scale?
 
-  Deploy visual content discovery systems for technical documentation, build intelligent image search tools for product catalogs, or create AI-powered visual asset management systems. Add more document sources using additional S3 buckets, implement real-time visual content processing, or scale up for production document volumes with automated visual content categorization.
+  Deploy automated newsletter systems for industry intelligence, build document summarization tools for research teams, or create AI-powered content aggregation systems. Add more document sources using additional S3 buckets, implement scheduled pipeline runs for fresh content, or scale up for production document volumes with automated processing.
 
   ### Try Unstructured Today
 
-  Ready to build your own AI-powered image processing system? [Sign up for a free trial](https://unstructured.io/?modal=try-for-free) and start transforming your visual content into intelligent, searchable knowledge.
+  Ready to build your own AI-powered document processing system? [Sign up for a free trial](https://unstructured.io/?modal=try-for-free) and start transforming your documents into intelligent, searchable knowledge.
 
-  **Need help getting started?** Contact our team to schedule a demo and see how Unstructured can solve your specific visual content challenges.
+  **Need help getting started?** Contact our team to schedule a demo and see how Unstructured can solve your specific document processing challenges.
+  """
+
+INDEX_PREPARATION: |
+  """
+  ## MongoDB Configuration and Collection Setup
+
+  Before processing documents, we validate the MongoDB connection and prepare the collection for fresh data processing.
+  
+  **Configuration Validation:**
+  - Verifies MongoDB connection string format and connectivity
+  - Confirms database and collection name settings
+  - Validates environment variable completeness
+  
+  **Collection Management:**
+  - Connects to the specified database (creates automatically if needed)
+  - Creates the collection if it doesn't exist
+  - Clears existing documents for fresh processing
+  - Ensures proper document storage capabilities
+  
+  **Environment Variables Required:**
+  - `MONGODB_URI`: Your MongoDB connection string (mongodb:// or mongodb+srv://)
+  - `MONGODB_DATABASE`: Target database name
+  - `MONGODB_COLLECTION`: Target collection name
+  
+  This preprocessing step ensures your MongoDB collection is properly configured and ready to receive processed documents from the pipeline.
   """

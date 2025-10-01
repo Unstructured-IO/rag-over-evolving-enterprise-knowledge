@@ -1,0 +1,91 @@
+{
+  "scraped_at": "2025-09-25T15:38:29.560413",
+  "days_back": 7,
+  "cutoff_date": "2025-09-18T19:38:29.559972+00:00",
+  "sources": {
+    "anthropic": {
+      "source_name": "Anthropic News",
+      "recent_posts_count": 0,
+      "posts": [],
+      "status": "success"
+    },
+    "huggingface": {
+      "source_name": "Hugging Face Blog",
+      "recent_posts_count": 4,
+      "posts": [
+        {
+          "title": "RexBERT: Encoders for a brave new world of E-Commerce",
+          "url": "https://huggingface.co/blog/thebajajra/rexbert-encoders",
+          "date": "2025-09-20 23:24:30+00:00",
+          "date_str": "2025-09-20T23:24:30",
+          "excerpt": null,
+          "source": "huggingface",
+          "source_name": "Hugging Face Blog",
+          "extracted_at": "2025-09-25T15:38:32.575416"
+        },
+        {
+          "title": "Nemotron-Personas-Japan: Synthesized Data for Sovereign AI",
+          "url": "https://huggingface.co/blog/nvidia/nemotron-personas-japan",
+          "date": "2025-09-23 23:58:54+00:00",
+          "date_str": "2025-09-23T23:58:54",
+          "excerpt": null,
+          "source": "huggingface",
+          "source_name": "Hugging Face Blog",
+          "extracted_at": "2025-09-25T15:38:32.575664"
+        },
+        {
+          "title": "Unleashing the Full Potential of ERNIE4.5 using FastDeploy",
+          "url": "https://huggingface.co/blog/baidu/fastdeploy",
+          "date": "2025-09-19 05:39:33+00:00",
+          "date_str": "2025-09-19T05:39:33",
+          "excerpt": null,
+          "source": "huggingface",
+          "source_name": "Hugging Face Blog",
+          "extracted_at": "2025-09-25T15:38:32.575776"
+        },
+        {
+          "title": "SyGra: The One-Stop Framework for Building Data for LLMs and SLMs",
+          "url": "https://huggingface.co/blog/ServiceNow-AI/sygra-data-gen-framework",
+          "date": "2025-09-22 06:45:05+00:00",
+          "date_str": "2025-09-22T06:45:05",
+          "excerpt": null,
+          "source": "huggingface",
+          "source_name": "Hugging Face Blog",
+          "extracted_at": "2025-09-25T15:38:32.575871"
+        }
+      ],
+      "status": "success"
+    },
+    "deeplearning": {
+      "source_name": "DeepLearning.AI Batch",
+      "recent_posts_count": 0,
+      "posts": [],
+      "status": "success"
+    },
+    "google": {
+      "source_name": "Google DeepMind Blog",
+      "recent_posts_count": 0,
+      "posts": [],
+      "status": "success"
+    },
+    "openai": {
+      "source_name": "OpenAI News",
+      "recent_posts_count": 0,
+      "posts": [],
+      "status": "success"
+    }
+  },
+  "summary": {
+    "total_sources": 5,
+    "successful_sources": 5,
+    "failed_sources": 0,
+    "total_recent_posts": 4,
+    "posts_by_source": {
+      "anthropic": 0,
+      "huggingface": 4,
+      "deeplearning": 0,
+      "google": 0,
+      "openai": 0
+    }
+  }
+}

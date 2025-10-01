@@ -27,16 +27,16 @@ UNSTRUCTURED_API_KEY="your-unstructured-api-key"
 UNSTRUCTURED_API_URL="https://platform.unstructuredapp.io/api/v1"
 
 # ===================================================================
-# ELASTICSEARCH CONFIGURATION
+# MONGODB CONFIGURATION
 # ===================================================================
-ELASTICSEARCH_HOST="https://your-cluster.es.io:443"
-ELASTICSEARCH_API_KEY="your-elasticsearch-api-key"
+MONGODB_URI="mongodb+srv://<username>:<password>@<host>/?retryWrites=true&w=majority"
+MONGODB_DATABASE="scraped_publications"
+MONGODB_COLLECTION="documents"
 
 # ===================================================================
 # PIPELINE DATA SOURCES
 # ===================================================================
 S3_SOURCE_BUCKET="example-data-bose-headphones"
-ELASTICSEARCH_INDEX="image-pipeline"
 
 # ===================================================================
 # OPENAI API CONFIGURATION 
@@ -49,7 +49,8 @@ OPENAI_API_KEY="your-openai-api-key"
     
     print("✅ Created .env file with placeholder values")
     print("📝 Please edit the .env file and replace the placeholder values with your actual credentials")
-    print("🔒 The .env file will be loaded automatically by the pipeline")
+    print("🔑 Required: UNSTRUCTURED_API_KEY, AWS credentials, MongoDB credentials")
+    print("📁 S3_SOURCE_BUCKET should point to your PDF documents")
+    print("🤖 OPENAI_API_KEY needed for AI-powered image descriptions")
 
-# Create the .env file only if it doesn't exist
 create_dotenv_file()

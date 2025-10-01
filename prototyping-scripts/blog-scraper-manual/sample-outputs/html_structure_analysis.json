@@ -1,0 +1,2116 @@
+{
+  "analyses": {
+    "openai": {
+      "source": "openai",
+      "source_name": "OpenAI News",
+      "file_size": 376119,
+      "dom_structure": {
+        "total_elements": 1083,
+        "top_tags": {
+          "div": 331,
+          "a": 137,
+          "li": 108,
+          "span": 104,
+          "script": 88,
+          "path": 56,
+          "svg": 48,
+          "link": 45,
+          "button": 29,
+          "p": 24
+        },
+        "has_articles": false,
+        "has_sections": true,
+        "total_divs": 331,
+        "total_links": 137,
+        "total_headings": 4,
+        "has_nav": true,
+        "has_main": true
+      },
+      "link_patterns": {
+        "total_links": 137,
+        "internal_links": 87,
+        "blog_links": 18,
+        "external_links": 25,
+        "blog_link_samples": [
+          {
+            "href": "/research/index/",
+            "text": "Research",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "px-3xs",
+              "py-4xs",
+              "block",
+              "h-full",
+              "w-full",
+              "leading-[1.375rem]",
+              "focus-visible:rounded-sm"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/news/",
+            "text": "News",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "px-3xs",
+              "py-4xs",
+              "block",
+              "h-full",
+              "w-full",
+              "leading-[1.375rem]",
+              "focus-visible:rounded-sm"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/research/index/",
+            "text": "Research Index",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "px-3xs",
+              "py-2xs",
+              "md:py-3xs",
+              "block",
+              "h-full",
+              "w-full",
+              "focus-visible:rounded-sm"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/research/",
+            "text": "Research Overview",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "px-3xs",
+              "py-2xs",
+              "md:py-3xs",
+              "block",
+              "h-full",
+              "w-full",
+              "focus-visible:rounded-sm"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/news/",
+            "text": "News",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "px-4xs",
+              "py-2xs",
+              "md:px-3xs",
+              "md:py-3xs",
+              "hover:!text-primary-100",
+              "block",
+              "h-full",
+              "w-full",
+              "focus-visible:rounded-sm"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/news/",
+            "text": "All",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "focus-visible:outline-primary-44",
+              "text-nowrap",
+              "rounded-sm",
+              "focus-visible:outline",
+              "focus-visible:outline-1",
+              "focus-visible:outline-offset-4",
+              "text-primary-100"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/news/company-announcements/",
+            "text": "Company",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "focus-visible:outline-primary-44",
+              "text-nowrap",
+              "rounded-sm",
+              "focus-visible:outline",
+              "focus-visible:outline-1",
+              "focus-visible:outline-offset-4",
+              "text-primary-44",
+              "hover:text-primary-80"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/news/research/",
+            "text": "Research",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "focus-visible:outline-primary-44",
+              "text-nowrap",
+              "rounded-sm",
+              "focus-visible:outline",
+              "focus-visible:outline-1",
+              "focus-visible:outline-offset-4",
+              "text-primary-44",
+              "hover:text-primary-80"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/news/product-releases/",
+            "text": "Product",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "focus-visible:outline-primary-44",
+              "text-nowrap",
+              "rounded-sm",
+              "focus-visible:outline",
+              "focus-visible:outline-1",
+              "focus-visible:outline-offset-4",
+              "text-primary-44",
+              "hover:text-primary-80"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/news/safety-alignment/",
+            "text": "Safety",
+            "classes": [
+              "transition",
+              "ease-curve-a",
+              "duration-250",
+              "focus-visible:outline-primary-44",
+              "text-nowrap",
+              "rounded-sm",
+              "focus-visible:outline",
+              "focus-visible:outline-1",
+              "focus-visible:outline-offset-4",
+              "text-primary-44",
+              "hover:text-primary-80"
+            ],
+            "parent_tag": "li"
+          }
+        ],
+        "common_link_classes": {
+          "transition": 137,
+          "ease-curve-a": 137,
+          "duration-250": 133,
+          "block": 76,
+          "w-full": 76,
+          "h-full": 51,
+          "focus-visible:rounded-sm": 50,
+          "px-3xs": 46,
+          "hover:text-primary-60": 45,
+          "py-2xs": 44
+        }
+      },
+      "content_containers": {
+        "articles": 0,
+        "sections": 1,
+        "article_samples": [
+          {
+            "tag": "section",
+            "classes": [
+              "max-w-container",
+              "w-full"
+            ],
+            "id": null,
+            "children_count": 1,
+            "has_links": false,
+            "has_headings": false
+          }
+        ],
+        "top_link_containers": [
+          {
+            "classes": [
+              "duration-sidebar",
+              "ease-curve-sidebar",
+              "grid",
+              "transition-[grid-template-columns]",
+              "grid-cols-[0_1fr]",
+              "md:grid-cols-[0_theme(spacing.nav-width)_1fr]"
+            ],
+            "links_count": 121,
+            "children_count": 650
+          },
+          {
+            "classes": [
+              "pt-header-h",
+              "relative"
+            ],
+            "links_count": 68,
+            "children_count": 389
+          },
+          {
+            "classes": [],
+            "links_count": 68,
+            "children_count": 387
+          },
+          {
+            "classes": [
+              "relative",
+              "overflow-x-hidden"
+            ],
+            "links_count": 50,
+            "children_count": 245
+          },
+          {
+            "classes": [
+              "@md:px-md",
+              "px-sm",
+              "mb-xl",
+              "@md:mb-2xl",
+              "pt-lg",
+              "text-nav",
+              "max-w-container"
+            ],
+            "links_count": 42,
+            "children_count": 146
+          }
+        ]
+      },
+      "javascript_elements": {
+        "total_scripts": 88,
+        "inline_scripts": 39,
+        "external_scripts": 49,
+        "has_react": true,
+        "has_vue": false,
+        "has_angular": false,
+        "has_jquery": false,
+        "has_spa_indicators": true,
+        "data_attributes": 0
+      },
+      "recommended_selectors": [
+        {
+          "selector": "[data-testid*=\"post\"]",
+          "reason": "React component pattern"
+        },
+        {
+          "selector": "[data-testid*=\"article\"]",
+          "reason": "React component pattern"
+        },
+        {
+          "selector": ".post, .article, .news-item",
+          "reason": "Common blog patterns"
+        },
+        {
+          "selector": "main a[href*=\"/news/\"]",
+          "reason": "News links in main content"
+        }
+      ],
+      "sample_elements": [
+        {
+          "type": "blog_link",
+          "index": 0,
+          "href": "/news/",
+          "text": "News",
+          "classes": [
+            "transition",
+            "ease-curve-a",
+            "duration-250",
+            "px-3xs",
+            "py-4xs",
+            "block",
+            "h-full",
+            "w-full",
+            "leading-[1.375rem]",
+            "focus-visible:rounded-sm"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "focus-visible:before:bg-primary-4",
+            "focus-visible:before:outline-primary-44",
+            "before:duration-fast",
+            "relative",
+            "w-full",
+            "items-center",
+            "justify-between",
+            "rounded-md",
+            "before:pointer-events-none",
+            "before:absolute",
+            "before:left-0",
+            "before:top-0",
+            "before:z-[-1]",
+            "before:h-full",
+            "before:w-full",
+            "before:rounded-md",
+            "before:transition",
+            "before:ease-linear",
+            "focus-visible:outline-none",
+            "focus-visible:before:outline",
+            "focus-visible:before:outline-1",
+            "focus-visible:before:outline-offset-2",
+            "before:bg-primary-4"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 1,
+          "href": "/news/",
+          "text": "News",
+          "classes": [
+            "transition",
+            "ease-curve-a",
+            "duration-250",
+            "px-4xs",
+            "py-2xs",
+            "md:px-3xs",
+            "md:py-3xs",
+            "hover:!text-primary-100",
+            "block",
+            "h-full",
+            "w-full",
+            "focus-visible:rounded-sm"
+          ],
+          "parent_tag": "li",
+          "parent_classes": [
+            "hover:before:bg-primary-4",
+            "focus-visible:before:bg-primary-4",
+            "focus-visible:before:outline-primary-44",
+            "before:duration-fast",
+            "before:is-0",
+            "relative",
+            "w-full",
+            "items-center",
+            "justify-between",
+            "rounded-md",
+            "before:pointer-events-none",
+            "before:absolute",
+            "before:top-0",
+            "before:z-[-1]",
+            "before:h-full",
+            "before:w-[calc(100%-var(--spacing-4xs))]",
+            "before:rounded-md",
+            "before:transition",
+            "before:ease-linear",
+            "focus-visible:outline-none",
+            "focus-visible:before:outline",
+            "focus-visible:before:outline-1",
+            "focus-visible:before:outline-offset-2"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 2,
+          "href": "/news/",
+          "text": "All",
+          "classes": [
+            "transition",
+            "ease-curve-a",
+            "duration-250",
+            "focus-visible:outline-primary-44",
+            "text-nowrap",
+            "rounded-sm",
+            "focus-visible:outline",
+            "focus-visible:outline-1",
+            "focus-visible:outline-offset-4",
+            "text-primary-100"
+          ],
+          "parent_tag": "li",
+          "parent_classes": [
+            "text-h5"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 3,
+          "href": "/news/company-announcements/",
+          "text": "Company",
+          "classes": [
+            "transition",
+            "ease-curve-a",
+            "duration-250",
+            "focus-visible:outline-primary-44",
+            "text-nowrap",
+            "rounded-sm",
+            "focus-visible:outline",
+            "focus-visible:outline-1",
+            "focus-visible:outline-offset-4",
+            "text-primary-44",
+            "hover:text-primary-80"
+          ],
+          "parent_tag": "li",
+          "parent_classes": [
+            "text-h5"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 4,
+          "href": "/news/research/",
+          "text": "Research",
+          "classes": [
+            "transition",
+            "ease-curve-a",
+            "duration-250",
+            "focus-visible:outline-primary-44",
+            "text-nowrap",
+            "rounded-sm",
+            "focus-visible:outline",
+            "focus-visible:outline-1",
+            "focus-visible:outline-offset-4",
+            "text-primary-44",
+            "hover:text-primary-80"
+          ],
+          "parent_tag": "li",
+          "parent_classes": [
+            "text-h5"
+          ]
+        }
+      ]
+    },
+    "anthropic": {
+      "source": "anthropic",
+      "source_name": "Anthropic News",
+      "file_size": 568934,
+      "dom_structure": {
+        "total_elements": 2221,
+        "top_tags": {
+          "div": 1170,
+          "a": 245,
+          "h3": 190,
+          "img": 152,
+          "p": 146,
+          "span": 117,
+          "li": 56,
+          "script": 42,
+          "link": 31,
+          "meta": 19
+        },
+        "has_articles": true,
+        "has_sections": true,
+        "total_divs": 1170,
+        "total_links": 245,
+        "total_headings": 191,
+        "has_nav": true,
+        "has_main": true
+      },
+      "link_patterns": {
+        "total_links": 245,
+        "internal_links": 18,
+        "blog_links": 182,
+        "external_links": 32,
+        "blog_link_samples": [
+          {
+            "href": "/research/anthropic-economic-index-september-2025-report",
+            "text": "Societal ImpactsAnthropic Economic Index report: Uneven geographic and enterprise AI adoptionSep 15,",
+            "classes": [
+              "CardSpotlight_spotlightCard__a_XQp",
+              "CardSpotlight_card__Ai_ZY",
+              "CardSpotlight_cardWithIllustration__CTxnR"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/news/thoughts-on-america-s-ai-action-plan",
+            "text": "PolicyThoughts on America’s AI Action PlanJul 23, 2025",
+            "classes": [
+              "CardSpotlight_spotlightCard__a_XQp",
+              "CardSpotlight_card__Ai_ZY"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/news/anthropic-raises-series-f-at-usd183b-post-money-valuation",
+            "text": "AnnouncementsAnthropic raises $13B Series F at $183B post-money valuationSep 02, 2025",
+            "classes": [
+              "CardSpotlight_spotlightCard__a_XQp",
+              "CardSpotlight_card__Ai_ZY"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/news/claude-opus-4-1",
+            "text": "AnnouncementsClaude Opus 4.1Our most powerful model for handling complex agent and coding tasksAug 0",
+            "classes": [
+              "CardSpotlight_spotlightCard__a_XQp",
+              "CardSpotlight_card__Ai_ZY",
+              "CardSpotlight_cardWithIllustration__CTxnR"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/news/claude-now-available-in-microsoft-365-copilot",
+            "text": "AnnouncementsClaude is now available in Microsoft 365 CopilotSep 24, 2025",
+            "classes": [
+              "Card_linkRoot__alQfM",
+              "s:col-span-6",
+              "m:col-span-4"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/news/claude-in-xcode",
+            "text": "ProductClaude is now generally available in XcodeSep 15, 2025",
+            "classes": [
+              "PostCard_post-card__z_Sqq",
+              "PostList_post-card__1g0fm",
+              "s:col-span-6",
+              "m:col-span-4"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/research/anthropic-economic-index-september-2025-report",
+            "text": "Societal ImpactsAnthropic Economic Index report: Uneven geographic and enterprise AI adoptionSep 15,",
+            "classes": [
+              "Card_linkRoot__alQfM",
+              "s:col-span-6",
+              "m:col-span-4"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/research/economic-index-geography",
+            "text": "Societal ImpactsAnthropic Economic Index: Tracking AI’s role in the US and global economySep 15, 202",
+            "classes": [
+              "PostCard_post-card__z_Sqq",
+              "PostList_post-card__1g0fm",
+              "s:col-span-6",
+              "m:col-span-4"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/news/strengthening-our-safeguards-through-collaboration-with-us-caisi-and-uk-aisi",
+            "text": "AnnouncementsStrengthening our safeguards through collaboration with US CAISI and UK AISISep 12, 202",
+            "classes": [
+              "Card_linkRoot__alQfM",
+              "s:col-span-6",
+              "m:col-span-4"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/news/memory",
+            "text": "ProductBringing memory to teams at workSep 11, 2025",
+            "classes": [
+              "PostCard_post-card__z_Sqq",
+              "PostList_post-card__1g0fm",
+              "s:col-span-6",
+              "m:col-span-4"
+            ],
+            "parent_tag": "div"
+          }
+        ],
+        "common_link_classes": {
+          "s:col-span-6": 177,
+          "m:col-span-4": 177,
+          "PostCard_post-card__z_Sqq": 110,
+          "PostList_post-card__1g0fm": 110,
+          "Card_linkRoot__alQfM": 67,
+          "detail-m": 49,
+          "SiteFooter_listItem__unS4r": 48,
+          "agate": 48,
+          "detail-s": 5,
+          "CardSpotlight_spotlightCard__a_XQp": 4
+        }
+      },
+      "content_containers": {
+        "articles": 1,
+        "sections": 2,
+        "article_samples": [
+          {
+            "tag": "article",
+            "classes": [],
+            "id": null,
+            "children_count": 1940,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "section",
+            "classes": [
+              "LandingPageSection_root__nbLb0",
+              "bg-default",
+              "LandingPageSection_flushBottom__X3aB7",
+              "LandingPageSection_flushTop__4JLZB"
+            ],
+            "id": null,
+            "children_count": 54,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "section",
+            "classes": [
+              "LandingPageSection_root__nbLb0",
+              "LandingPageSection_flushBottom__X3aB7",
+              "LandingPageSection_flushTop__4JLZB"
+            ],
+            "id": null,
+            "children_count": 1884,
+            "has_links": true,
+            "has_headings": true
+          }
+        ],
+        "top_link_containers": [
+          {
+            "classes": [
+              "PostList_b-postList___Ngqa"
+            ],
+            "links_count": 177,
+            "children_count": 1883
+          },
+          {
+            "classes": [
+              "page-wrapper"
+            ],
+            "links_count": 177,
+            "children_count": 1882
+          },
+          {
+            "classes": [
+              "contentFadeUp",
+              "s:grid",
+              "s:grid-12",
+              "PostList_post-grid-masonry__ARZBY"
+            ],
+            "links_count": 177,
+            "children_count": 1870
+          },
+          {
+            "classes": [
+              "page-wrapper",
+              "SiteFooter_footer__05g7R"
+            ],
+            "links_count": 52,
+            "children_count": 144
+          },
+          {
+            "classes": [
+              "SiteFooter_columnSection__UQ8bf"
+            ],
+            "links_count": 16,
+            "children_count": 38
+          }
+        ]
+      },
+      "javascript_elements": {
+        "total_scripts": 42,
+        "inline_scripts": 12,
+        "external_scripts": 30,
+        "has_react": false,
+        "has_vue": false,
+        "has_angular": true,
+        "has_jquery": false,
+        "has_spa_indicators": true,
+        "data_attributes": 0
+      },
+      "recommended_selectors": [
+        {
+          "selector": "a[href*=\"/news/\"]",
+          "reason": "Successfully found 20 posts"
+        },
+        {
+          "selector": ".CardSpotlight_spotlightCard__a_XQp",
+          "reason": "Specific card class found"
+        },
+        {
+          "selector": ".PostCard_post-card__z_Sqq",
+          "reason": "Post card class found"
+        },
+        {
+          "selector": "article",
+          "reason": "Semantic HTML structure"
+        }
+      ],
+      "sample_elements": [
+        {
+          "type": "article",
+          "index": 0,
+          "html_snippet": "<article><section class=\"LandingPageSection_root__nbLb0 bg-default LandingPageSection_flushBottom__X3aB7 LandingPageSection_flushTop__4JLZB\" data-theme=\"light\"><div class=\"CardSpotlight_root__5nFLE page-wrapper\" data-theme=\"light\"><div class=\"SectionIntro_root__ZkFco SectionIntro_left__V_S1d\"><h2 class=\"display-sans-m bold SectionIntro_title__TM_TJ\">Newsroom</h2></div><div><div class=\"CardSpotlight_rows__D_Wf2\"><a class=\"CardSpotlight_spotlightCard__a_XQp CardSpotlight_card__Ai_ZY CardSpotlight_...",
+          "text_content": "NewsroomSocietal ImpactsAnthropic Economic Index report: Uneven geographic and enterprise AI adoptionSep 15, 2025PolicyThoughts on America’s AI Action PlanJul 23, 2025AnnouncementsAnthropic raises $13",
+          "classes": [],
+          "links_count": 186,
+          "headings": [
+            "Newsroom",
+            "Anthropic Economic Index report: Uneven geographic and enterprise AI adoption",
+            "Thoughts on America’s AI Action Plan"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 0,
+          "href": "/news/thoughts-on-america-s-ai-action-plan",
+          "text": "PolicyThoughts on America’s AI Action PlanJul 23, 2025",
+          "classes": [
+            "CardSpotlight_spotlightCard__a_XQp",
+            "CardSpotlight_card__Ai_ZY"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "CardSpotlight_rows__D_Wf2"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 1,
+          "href": "/news/anthropic-raises-series-f-at-usd183b-post-money-valuation",
+          "text": "AnnouncementsAnthropic raises $13B Series F at $183B post-money valuationSep 02, 2025",
+          "classes": [
+            "CardSpotlight_spotlightCard__a_XQp",
+            "CardSpotlight_card__Ai_ZY"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "CardSpotlight_rows__D_Wf2"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 2,
+          "href": "/news/claude-opus-4-1",
+          "text": "AnnouncementsClaude Opus 4.1Our most powerful model for handling complex agent and coding tasksAug 0",
+          "classes": [
+            "CardSpotlight_spotlightCard__a_XQp",
+            "CardSpotlight_card__Ai_ZY",
+            "CardSpotlight_cardWithIllustration__CTxnR"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "CardSpotlight_rows__D_Wf2"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 3,
+          "href": "/news/claude-now-available-in-microsoft-365-copilot",
+          "text": "AnnouncementsClaude is now available in Microsoft 365 CopilotSep 24, 2025",
+          "classes": [
+            "Card_linkRoot__alQfM",
+            "s:col-span-6",
+            "m:col-span-4"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "contentFadeUp",
+            "s:grid",
+            "s:grid-12",
+            "PostList_post-grid-masonry__ARZBY"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 4,
+          "href": "/news/claude-in-xcode",
+          "text": "ProductClaude is now generally available in XcodeSep 15, 2025",
+          "classes": [
+            "PostCard_post-card__z_Sqq",
+            "PostList_post-card__1g0fm",
+            "s:col-span-6",
+            "m:col-span-4"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "contentFadeUp",
+            "s:grid",
+            "s:grid-12",
+            "PostList_post-grid-masonry__ARZBY"
+          ]
+        }
+      ]
+    },
+    "google": {
+      "source": "google",
+      "source_name": "Google AI Blog",
+      "file_size": 429483,
+      "dom_structure": {
+        "total_elements": 1022,
+        "top_tags": {
+          "a": 224,
+          "li": 214,
+          "div": 104,
+          "svg": 73,
+          "use": 63,
+          "option": 48,
+          "ul": 44,
+          "button": 36,
+          "link": 35,
+          "figure": 30
+        },
+        "has_articles": true,
+        "has_sections": true,
+        "total_divs": 104,
+        "total_links": 224,
+        "total_headings": 27,
+        "has_nav": true,
+        "has_main": true
+      },
+      "link_patterns": {
+        "total_links": 223,
+        "internal_links": 150,
+        "blog_links": 52,
+        "external_links": 7,
+        "blog_link_samples": [
+          {
+            "href": "https://twitter.com/intent/tweet?text=Technology%20%40google&url=https://blog.google/technology/",
+            "text": "Twitter",
+            "classes": [
+              "article-share__link-text",
+              "uni-click-tracker"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "https://www.facebook.com/sharer/sharer.php?caption=Technology&u=https://blog.google/technology/",
+            "text": "Facebook",
+            "classes": [
+              "article-share__link-text",
+              "uni-click-tracker"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "https://www.linkedin.com/shareArticle?mini=true&url=https://blog.google/technology/&title=Technology",
+            "text": "LinkedIn",
+            "classes": [
+              "article-share__link-text",
+              "uni-click-tracker"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "mailto:?subject=Technology&body=Check out this article on the Keyword:%0A%0ATechnology%0A%0Ahttps://blog.google/technology/",
+            "text": "Mail",
+            "classes": [
+              "article-share__link-text",
+              "uni-click-tracker",
+              "article-share__email"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "https://cloud.google.com/blog/",
+            "text": "More on the Cloud Blog",
+            "classes": [
+              "uni-main-menu__subnav-sublist-link"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "https://cloud.google.com/blog/",
+            "text": "More on the Cloud Blog",
+            "classes": [
+              "uni-main-menu__submenu-anchor"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/technology/ai/",
+            "text": "AI",
+            "classes": [
+              "uni-main-menu__subnav-sublist-link"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/technology/developers/",
+            "text": "Developers",
+            "classes": [
+              "uni-main-menu__subnav-sublist-link"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/technology/health/",
+            "text": "Health",
+            "classes": [
+              "uni-main-menu__subnav-sublist-link"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/technology/google-deepmind/",
+            "text": "Google DeepMind",
+            "classes": [
+              "uni-main-menu__subnav-sublist-link"
+            ],
+            "parent_tag": "li"
+          }
+        ],
+        "common_link_classes": {
+          "uni-main-menu__subnav-sublist-link": 104,
+          "uni-main-menu__submenu-anchor": 43,
+          "uni-main-menu__subnav-sublist-link--all": 18,
+          "uni-click-tracker": 16,
+          "uni-nup__article": 15,
+          "column-list__item-link": 10,
+          "uni-main-menu__submenu-item-see-all": 9,
+          "h-c-footer__link": 6,
+          "h-c-social__link": 5,
+          "article-share__link-text": 4
+        }
+      },
+      "content_containers": {
+        "articles": 1,
+        "sections": 11,
+        "article_samples": [
+          {
+            "tag": "article",
+            "classes": [
+              "uni-blog-landing"
+            ],
+            "id": null,
+            "children_count": 207,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "section",
+            "classes": [
+              "uni-layout-page",
+              "uni-component-spacing",
+              "uni-nup"
+            ],
+            "id": null,
+            "children_count": 21,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "section",
+            "classes": [
+              "uni-layout-page",
+              "uni-component-spacing",
+              "uni-nup"
+            ],
+            "id": null,
+            "children_count": 17,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "section",
+            "classes": [
+              "uni-layout-page",
+              "uni-component-spacing",
+              "uni-nup"
+            ],
+            "id": null,
+            "children_count": 21,
+            "has_links": true,
+            "has_headings": true
+          }
+        ],
+        "top_link_containers": [
+          {
+            "classes": [
+              "uni-navigation__list-desktop"
+            ],
+            "links_count": 108,
+            "children_count": 353
+          },
+          {
+            "classes": [
+              "uni-navigation__list-mobile"
+            ],
+            "links_count": 57,
+            "children_count": 200
+          },
+          {
+            "classes": [
+              "uni-main-menu__subnav",
+              "uni-main-menu__subnav--desktop"
+            ],
+            "links_count": 28,
+            "children_count": 91
+          },
+          {
+            "classes": [
+              "h-c-page",
+              "uni-main-menu__submenu-wrapper"
+            ],
+            "links_count": 28,
+            "children_count": 80
+          },
+          {
+            "classes": [
+              "uni-main-menu__subnav",
+              "uni-main-menu__subnav--mobile"
+            ],
+            "links_count": 28,
+            "children_count": 91
+          }
+        ]
+      },
+      "javascript_elements": {
+        "total_scripts": 9,
+        "inline_scripts": 9,
+        "external_scripts": 0,
+        "has_react": false,
+        "has_vue": false,
+        "has_angular": false,
+        "has_jquery": false,
+        "has_spa_indicators": true,
+        "data_attributes": 12
+      },
+      "recommended_selectors": [
+        {
+          "selector": "article",
+          "reason": "Semantic structure"
+        },
+        {
+          "selector": ".blog-post, .post",
+          "reason": "Common blog patterns"
+        },
+        {
+          "selector": "h2 a, h3 a",
+          "reason": "Heading links pattern"
+        },
+        {
+          "selector": "[data-category=\"ai\"], [data-category=\"technology\"]",
+          "reason": "Category-based filtering"
+        }
+      ],
+      "sample_elements": [
+        {
+          "type": "article",
+          "index": 0,
+          "html_snippet": "<article class=\"uni-blog-landing\">\n<div class=\"uni-blog-landing-hero h-c-page\">\n<div class=\"uni-blog-landing-hero__breadcrumb\">\n<div class=\"breadcrumb__container\" data-component=\"uni-breadcrumb\">\n<button aria-label=\"Previous\" class=\"breadcrumb__prev-btn hide\">\n<svg aria-hidden=\"true\" role=\"presentation\">\n<use href=\"/static/blogv2/images/icons.svg?version=pr20250918-1745#uni-icon-chevron-right\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"></use>\n</svg>\n</button>\n<div class=\"breadcrumb__focusable br...",
+          "text_content": "BreadcrumbTechnologyThe latest on Google technology — from artificial intelligence and research to safety and security.See All CategoriesGoogle DeepMindGemini achieved gold-medal performance at the In",
+          "classes": [
+            "uni-blog-landing"
+          ],
+          "links_count": 35,
+          "headings": [
+            "Technology",
+            "Google DeepMind",
+            "Gemini achieved gold-medal performance at the International Collegiate Programming Contest World Finals."
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 0,
+          "href": "https://twitter.com/intent/tweet?text=Technology%20%40google&url=https://blog.google/technology/",
+          "text": "Twitter",
+          "classes": [
+            "article-share__link-text",
+            "uni-click-tracker"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "uni-social-share__dialog",
+            "uni-social-share__content"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 1,
+          "href": "https://www.facebook.com/sharer/sharer.php?caption=Technology&u=https://blog.google/technology/",
+          "text": "Facebook",
+          "classes": [
+            "article-share__link-text",
+            "uni-click-tracker"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "uni-social-share__dialog",
+            "uni-social-share__content"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 2,
+          "href": "https://www.linkedin.com/shareArticle?mini=true&url=https://blog.google/technology/&title=Technology",
+          "text": "LinkedIn",
+          "classes": [
+            "article-share__link-text",
+            "uni-click-tracker"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "uni-social-share__dialog",
+            "uni-social-share__content"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 3,
+          "href": "mailto:?subject=Technology&body=Check out this article on the Keyword:%0A%0ATechnology%0A%0Ahttps://blog.google/technology/",
+          "text": "Mail",
+          "classes": [
+            "article-share__link-text",
+            "uni-click-tracker",
+            "article-share__email"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "uni-social-share__dialog",
+            "uni-social-share__content"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 4,
+          "href": "/technology/ai/",
+          "text": "AI",
+          "classes": [
+            "uni-main-menu__subnav-sublist-link"
+          ],
+          "parent_tag": "li",
+          "parent_classes": [
+            "uni-main-menu__subnav-sublist-item"
+          ]
+        }
+      ]
+    },
+    "huggingface": {
+      "source": "huggingface",
+      "source_name": "Hugging Face Blog",
+      "file_size": 229430,
+      "dom_structure": {
+        "total_elements": 1106,
+        "top_tags": {
+          "div": 239,
+          "span": 196,
+          "a": 157,
+          "path": 105,
+          "svg": 75,
+          "img": 56,
+          "object": 55,
+          "article": 40,
+          "h4": 40,
+          "time": 40
+        },
+        "has_articles": true,
+        "has_sections": false,
+        "total_divs": 239,
+        "total_links": 157,
+        "total_headings": 56,
+        "has_nav": true,
+        "has_main": true
+      },
+      "link_patterns": {
+        "total_links": 157,
+        "internal_links": 98,
+        "blog_links": 58,
+        "external_links": 1,
+        "blog_link_samples": [
+          {
+            "href": "/blog/smol2operator",
+            "text": "Smol2Operator: Post-Training GUI Agents for Computer UseByA-MahlaSeptember 23, 2025•75",
+            "classes": [
+              "flex",
+              "lg:col-span-2",
+              "lg:mb-2",
+              "lg:flex-row",
+              "hover:shadow-alternate",
+              "shadow-xs",
+              "group",
+              "relative",
+              "flex-col",
+              "overflow-hidden",
+              "rounded-xl",
+              "border",
+              "border-gray-100",
+              "transition-shadow"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/blog/community",
+            "text": "view all",
+            "classes": [
+              "text-sm"
+            ],
+            "parent_tag": "div"
+          },
+          {
+            "href": "/blog/thebajajra/rexbert-encoders",
+            "text": "RexBERT: Encoders for a brave new world of E-CommerceBythebajajraand 1 other•5 days ago•40",
+            "classes": [
+              "relative",
+              "block",
+              "px-3",
+              "py-2",
+              "cursor-pointer"
+            ],
+            "parent_tag": "article"
+          },
+          {
+            "href": "/blog/nvidia/nemotron-personas-japan",
+            "text": "Nemotron-Personas-Japan: Synthesized Data for Sovereign AIBynvidiaand 6 others•2 days ago•14",
+            "classes": [
+              "relative",
+              "block",
+              "px-3",
+              "py-2",
+              "cursor-pointer"
+            ],
+            "parent_tag": "article"
+          },
+          {
+            "href": "/blog/baidu/fastdeploy",
+            "text": "Unleashing the Full Potential of ERNIE4.5 using FastDeployBybaiduand 3 others•7 days ago•10",
+            "classes": [
+              "relative",
+              "block",
+              "px-3",
+              "py-2",
+              "cursor-pointer"
+            ],
+            "parent_tag": "article"
+          },
+          {
+            "href": "/blog/ServiceNow-AI/sygra-data-gen-framework",
+            "text": "SyGra: The One-Stop Framework for Building Data for LLMs and SLMsByServiceNow-AIand 3 others•4 days ",
+            "classes": [
+              "relative",
+              "block",
+              "px-3",
+              "py-2",
+              "cursor-pointer"
+            ],
+            "parent_tag": "article"
+          },
+          {
+            "href": "/blog/jjokah/small-language-model",
+            "text": "Small Language Models (SLM): A Comprehensive OverviewByjjokah•Feb 22•73",
+            "classes": [
+              "relative",
+              "block",
+              "px-3",
+              "py-2",
+              "cursor-pointer"
+            ],
+            "parent_tag": "article"
+          },
+          {
+            "href": "/blog/dvilasuero/choosing-best-open-source-ai-models",
+            "text": "How to Choose the Best Open Source LLM for Your Project in 2025Bydvilasuero•16 days ago•71",
+            "classes": [
+              "relative",
+              "block",
+              "px-3",
+              "py-2",
+              "cursor-pointer"
+            ],
+            "parent_tag": "article"
+          },
+          {
+            "href": "/blog/driaforall/mem-agent",
+            "text": "mem-agent: Persistent, Human Readable Memory Agent Trained with Online RLBydriaforalland 1 other•14 ",
+            "classes": [
+              "relative",
+              "block",
+              "px-3",
+              "py-2",
+              "cursor-pointer"
+            ],
+            "parent_tag": "article"
+          },
+          {
+            "href": "/blog/baidu/qianfan-vl-introduction",
+            "text": "Qianfan-VL: A Milestone Achievement in Chinese Multimodal AI with Domestic ChipsBybaidu•1 day ago•7",
+            "classes": [
+              "relative",
+              "block",
+              "px-3",
+              "py-2",
+              "cursor-pointer"
+            ],
+            "parent_tag": "article"
+          }
+        ],
+        "common_link_classes": {
+          "flex": 65,
+          "hover:underline": 65,
+          "cursor-pointer": 59,
+          "relative": 55,
+          "items-center": 50,
+          "block": 41,
+          "px-3": 41,
+          "py-2": 40,
+          "px-2.5": 26,
+          "group": 22
+        }
+      },
+      "content_containers": {
+        "articles": 40,
+        "sections": 0,
+        "article_samples": [
+          {
+            "tag": "article",
+            "classes": [
+              "rounded-xl",
+              "border",
+              "border-gray-200/70",
+              "ring-[2px]",
+              "ring-gray-400/5",
+              "hover:border-gray-200",
+              "hover:ring-gray-200/40",
+              "dark:border-gray-850",
+              "dark:bg-gray-800/30",
+              "dark:ring-transparent",
+              "dark:hover:border-gray-800",
+              "dark:hover:ring-gray-800/30",
+              "hover:bg-gray-100",
+              "dark:hover:bg-gray-900"
+            ],
+            "id": null,
+            "children_count": 14,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "article",
+            "classes": [
+              "rounded-xl",
+              "border",
+              "border-gray-200/70",
+              "ring-[2px]",
+              "ring-gray-400/5",
+              "hover:border-gray-200",
+              "hover:ring-gray-200/40",
+              "dark:border-gray-850",
+              "dark:bg-gray-800/30",
+              "dark:ring-transparent",
+              "dark:hover:border-gray-800",
+              "dark:hover:ring-gray-800/30",
+              "hover:bg-gray-100",
+              "dark:hover:bg-gray-900"
+            ],
+            "id": null,
+            "children_count": 14,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "article",
+            "classes": [
+              "rounded-xl",
+              "border",
+              "border-gray-200/70",
+              "ring-[2px]",
+              "ring-gray-400/5",
+              "hover:border-gray-200",
+              "hover:ring-gray-200/40",
+              "dark:border-gray-850",
+              "dark:bg-gray-800/30",
+              "dark:ring-transparent",
+              "dark:hover:border-gray-800",
+              "dark:hover:ring-gray-800/30",
+              "hover:bg-gray-100",
+              "dark:hover:bg-gray-900"
+            ],
+            "id": null,
+            "children_count": 14,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "article",
+            "classes": [
+              "rounded-xl",
+              "border",
+              "border-gray-200/70",
+              "ring-[2px]",
+              "ring-gray-400/5",
+              "hover:border-gray-200",
+              "hover:ring-gray-200/40",
+              "dark:border-gray-850",
+              "dark:bg-gray-800/30",
+              "dark:ring-transparent",
+              "dark:hover:border-gray-800",
+              "dark:hover:ring-gray-800/30",
+              "hover:bg-gray-100",
+              "dark:hover:bg-gray-900"
+            ],
+            "id": null,
+            "children_count": 14,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "article",
+            "classes": [
+              "rounded-xl",
+              "border",
+              "border-gray-200/70",
+              "ring-[2px]",
+              "ring-gray-400/5",
+              "hover:border-gray-200",
+              "hover:ring-gray-200/40",
+              "dark:border-gray-850",
+              "dark:bg-gray-800/30",
+              "dark:ring-transparent",
+              "dark:hover:border-gray-800",
+              "dark:hover:ring-gray-800/30",
+              "hover:bg-gray-100",
+              "dark:hover:bg-gray-900"
+            ],
+            "id": null,
+            "children_count": 13,
+            "has_links": true,
+            "has_headings": true
+          }
+        ],
+        "top_link_containers": [
+          {
+            "classes": [
+              "flex",
+              "min-h-dvh",
+              "flex-col"
+            ],
+            "links_count": 157,
+            "children_count": 1074
+          },
+          {
+            "classes": [
+              "container",
+              "grid",
+              "grid-cols-1",
+              "gap-6",
+              "pb-8",
+              "pt-12",
+              "lg:grid-cols-10"
+            ],
+            "links_count": 138,
+            "children_count": 964
+          },
+          {
+            "classes": [
+              "col-span-1",
+              "lg:col-span-7",
+              "lg:pr-12"
+            ],
+            "links_count": 96,
+            "children_count": 652
+          },
+          {
+            "classes": [
+              "hidden",
+              "lg:col-span-3",
+              "lg:block"
+            ],
+            "links_count": 42,
+            "children_count": 310
+          },
+          {
+            "classes": [
+              "SVELTE_HYDRATER",
+              "contents"
+            ],
+            "links_count": 42,
+            "children_count": 309
+          }
+        ]
+      },
+      "javascript_elements": {
+        "total_scripts": 7,
+        "inline_scripts": 5,
+        "external_scripts": 2,
+        "has_react": false,
+        "has_vue": false,
+        "has_angular": false,
+        "has_jquery": false,
+        "has_spa_indicators": true,
+        "data_attributes": 0
+      },
+      "recommended_selectors": [
+        {
+          "selector": "article",
+          "reason": "Successfully found 22 posts"
+        },
+        {
+          "selector": "a[href*=\"/blog/\"]",
+          "reason": "Blog URL pattern"
+        },
+        {
+          "selector": ".blog-post, .post-item",
+          "reason": "Common blog patterns"
+        }
+      ],
+      "sample_elements": [
+        {
+          "type": "article",
+          "index": 0,
+          "html_snippet": "<article class=\"rounded-xl border border-gray-200/70 ring-[2px] ring-gray-400/5 hover:border-gray-200 hover:ring-gray-200/40 dark:border-gray-850 dark:bg-gray-800/30 dark:ring-transparent dark:hover:border-gray-800 dark:hover:ring-gray-800/30 hover:bg-gray-100 dark:hover:bg-gray-900\">\n<a class=\"relative block px-3 py-2 cursor-pointer\" href=\"/blog/thebajajra/rexbert-encoders\" role=\"link\" tabindex=\"0\">\n<h4 class=\"relative overflow-hidden truncate text-smd\">RexBERT: Encoders for a brave new world o...",
+          "text_content": "RexBERT: Encoders for a brave new world of E-CommerceBythebajajraand 1 other•5 days ago•40",
+          "classes": [
+            "rounded-xl",
+            "border",
+            "border-gray-200/70",
+            "ring-[2px]",
+            "ring-gray-400/5",
+            "hover:border-gray-200",
+            "hover:ring-gray-200/40",
+            "dark:border-gray-850",
+            "dark:bg-gray-800/30",
+            "dark:ring-transparent",
+            "dark:hover:border-gray-800",
+            "dark:hover:ring-gray-800/30",
+            "hover:bg-gray-100",
+            "dark:hover:bg-gray-900"
+          ],
+          "links_count": 2,
+          "headings": [
+            "RexBERT: Encoders for a brave new world of E-Commerce"
+          ]
+        },
+        {
+          "type": "article",
+          "index": 1,
+          "html_snippet": "<article class=\"rounded-xl border border-gray-200/70 ring-[2px] ring-gray-400/5 hover:border-gray-200 hover:ring-gray-200/40 dark:border-gray-850 dark:bg-gray-800/30 dark:ring-transparent dark:hover:border-gray-800 dark:hover:ring-gray-800/30 hover:bg-gray-100 dark:hover:bg-gray-900\">\n<a class=\"relative block px-3 py-2 cursor-pointer\" href=\"/blog/nvidia/nemotron-personas-japan\" role=\"link\" tabindex=\"0\">\n<h4 class=\"relative overflow-hidden truncate text-smd\">Nemotron-Personas-Japan: Synthesized D...",
+          "text_content": "Nemotron-Personas-Japan: Synthesized Data for Sovereign AIBynvidiaand 6 others•2 days ago•14",
+          "classes": [
+            "rounded-xl",
+            "border",
+            "border-gray-200/70",
+            "ring-[2px]",
+            "ring-gray-400/5",
+            "hover:border-gray-200",
+            "hover:ring-gray-200/40",
+            "dark:border-gray-850",
+            "dark:bg-gray-800/30",
+            "dark:ring-transparent",
+            "dark:hover:border-gray-800",
+            "dark:hover:ring-gray-800/30",
+            "hover:bg-gray-100",
+            "dark:hover:bg-gray-900"
+          ],
+          "links_count": 2,
+          "headings": [
+            "Nemotron-Personas-Japan: Synthesized Data for Sovereign AI"
+          ]
+        },
+        {
+          "type": "article",
+          "index": 2,
+          "html_snippet": "<article class=\"rounded-xl border border-gray-200/70 ring-[2px] ring-gray-400/5 hover:border-gray-200 hover:ring-gray-200/40 dark:border-gray-850 dark:bg-gray-800/30 dark:ring-transparent dark:hover:border-gray-800 dark:hover:ring-gray-800/30 hover:bg-gray-100 dark:hover:bg-gray-900\">\n<a class=\"relative block px-3 py-2 cursor-pointer\" href=\"/blog/baidu/fastdeploy\" role=\"link\" tabindex=\"0\">\n<h4 class=\"relative overflow-hidden truncate text-smd\">Unleashing the Full Potential of ERNIE4.5 using Fast...",
+          "text_content": "Unleashing the Full Potential of ERNIE4.5 using FastDeployBybaiduand 3 others•7 days ago•10",
+          "classes": [
+            "rounded-xl",
+            "border",
+            "border-gray-200/70",
+            "ring-[2px]",
+            "ring-gray-400/5",
+            "hover:border-gray-200",
+            "hover:ring-gray-200/40",
+            "dark:border-gray-850",
+            "dark:bg-gray-800/30",
+            "dark:ring-transparent",
+            "dark:hover:border-gray-800",
+            "dark:hover:ring-gray-800/30",
+            "hover:bg-gray-100",
+            "dark:hover:bg-gray-900"
+          ],
+          "links_count": 2,
+          "headings": [
+            "Unleashing the Full Potential of ERNIE4.5 using FastDeploy"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 0,
+          "href": "/blog/smol2operator",
+          "text": "Smol2Operator: Post-Training GUI Agents for Computer UseByA-MahlaSeptember 23, 2025•75",
+          "classes": [
+            "flex",
+            "lg:col-span-2",
+            "lg:mb-2",
+            "lg:flex-row",
+            "hover:shadow-alternate",
+            "shadow-xs",
+            "group",
+            "relative",
+            "flex-col",
+            "overflow-hidden",
+            "rounded-xl",
+            "border",
+            "border-gray-100",
+            "transition-shadow"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "SVELTE_HYDRATER",
+            "contents"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 1,
+          "href": "/blog/community",
+          "text": "view all",
+          "classes": [
+            "text-sm"
+          ],
+          "parent_tag": "div",
+          "parent_classes": [
+            "mb-3",
+            "flex",
+            "items-center",
+            "justify-between",
+            "px-3"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 2,
+          "href": "/blog/thebajajra/rexbert-encoders",
+          "text": "RexBERT: Encoders for a brave new world of E-CommerceBythebajajraand 1 other•5 days ago•40",
+          "classes": [
+            "relative",
+            "block",
+            "px-3",
+            "py-2",
+            "cursor-pointer"
+          ],
+          "parent_tag": "article",
+          "parent_classes": [
+            "rounded-xl",
+            "border",
+            "border-gray-200/70",
+            "ring-[2px]",
+            "ring-gray-400/5",
+            "hover:border-gray-200",
+            "hover:ring-gray-200/40",
+            "dark:border-gray-850",
+            "dark:bg-gray-800/30",
+            "dark:ring-transparent",
+            "dark:hover:border-gray-800",
+            "dark:hover:ring-gray-800/30",
+            "hover:bg-gray-100",
+            "dark:hover:bg-gray-900"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 3,
+          "href": "/blog/nvidia/nemotron-personas-japan",
+          "text": "Nemotron-Personas-Japan: Synthesized Data for Sovereign AIBynvidiaand 6 others•2 days ago•14",
+          "classes": [
+            "relative",
+            "block",
+            "px-3",
+            "py-2",
+            "cursor-pointer"
+          ],
+          "parent_tag": "article",
+          "parent_classes": [
+            "rounded-xl",
+            "border",
+            "border-gray-200/70",
+            "ring-[2px]",
+            "ring-gray-400/5",
+            "hover:border-gray-200",
+            "hover:ring-gray-200/40",
+            "dark:border-gray-850",
+            "dark:bg-gray-800/30",
+            "dark:ring-transparent",
+            "dark:hover:border-gray-800",
+            "dark:hover:ring-gray-800/30",
+            "hover:bg-gray-100",
+            "dark:hover:bg-gray-900"
+          ]
+        },
+        {
+          "type": "blog_link",
+          "index": 4,
+          "href": "/blog/baidu/fastdeploy",
+          "text": "Unleashing the Full Potential of ERNIE4.5 using FastDeployBybaiduand 3 others•7 days ago•10",
+          "classes": [
+            "relative",
+            "block",
+            "px-3",
+            "py-2",
+            "cursor-pointer"
+          ],
+          "parent_tag": "article",
+          "parent_classes": [
+            "rounded-xl",
+            "border",
+            "border-gray-200/70",
+            "ring-[2px]",
+            "ring-gray-400/5",
+            "hover:border-gray-200",
+            "hover:ring-gray-200/40",
+            "dark:border-gray-850",
+            "dark:bg-gray-800/30",
+            "dark:ring-transparent",
+            "dark:hover:border-gray-800",
+            "dark:hover:ring-gray-800/30",
+            "hover:bg-gray-100",
+            "dark:hover:bg-gray-900"
+          ]
+        }
+      ]
+    },
+    "deeplearning": {
+      "source": "deeplearning",
+      "source_name": "DeepLearning.AI Batch",
+      "file_size": 296317,
+      "dom_structure": {
+        "total_elements": 693,
+        "top_tags": {
+          "div": 200,
+          "a": 78,
+          "path": 46,
+          "span": 44,
+          "img": 41,
+          "li": 33,
+          "svg": 23,
+          "noscript": 22,
+          "script": 21,
+          "style": 20
+        },
+        "has_articles": true,
+        "has_sections": true,
+        "total_divs": 200,
+        "total_links": 78,
+        "total_headings": 21,
+        "has_nav": true,
+        "has_main": true
+      },
+      "link_patterns": {
+        "total_links": 78,
+        "internal_links": 17,
+        "blog_links": 52,
+        "external_links": 7,
+        "blog_link_samples": [
+          {
+            "href": "/the-batch/",
+            "text": "AI Newsletter",
+            "classes": [
+              "dlai-gtm-nav-item",
+              "inline-block",
+              "text-slate-500",
+              "hover:text-brand",
+              "py-4",
+              "lg:px-2",
+              "xl:px-4"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/",
+            "text": "The Batch",
+            "classes": [
+              "dlai-gtm-nav-item",
+              "NavItem_subMenuItemLink__35KOd"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/tag/letters/",
+            "text": "Andrew's Letter",
+            "classes": [
+              "dlai-gtm-nav-item",
+              "NavItem_subMenuItemLink__35KOd"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/tag/data-points/",
+            "text": "Data Points",
+            "classes": [
+              "dlai-gtm-nav-item",
+              "NavItem_subMenuItemLink__35KOd"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/tag/research/",
+            "text": "ML Research",
+            "classes": [
+              "dlai-gtm-nav-item",
+              "NavItem_subMenuItemLink__35KOd"
+            ],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/",
+            "text": "Weekly Issues",
+            "classes": [],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/tag/letters/",
+            "text": "Andrew's Letters",
+            "classes": [],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/tag/data-points/",
+            "text": "Data Points",
+            "classes": [],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/tag/research/",
+            "text": "ML Research",
+            "classes": [],
+            "parent_tag": "li"
+          },
+          {
+            "href": "/the-batch/tag/business/",
+            "text": "Business",
+            "classes": [],
+            "parent_tag": "li"
+          }
+        ],
+        "common_link_classes": {
+          "dlai-gtm-nav-item": 18,
+          "NavItem_subMenuItemLink__35KOd": 13,
+          "inline-block": 5,
+          "text-slate-500": 5,
+          "hover:text-brand": 5,
+          "py-4": 5,
+          "lg:px-2": 5,
+          "xl:px-4": 5,
+          "mx-3": 5,
+          "text-2xl": 5
+        }
+      },
+      "content_containers": {
+        "articles": 19,
+        "sections": 3,
+        "article_samples": [
+          {
+            "tag": "article",
+            "classes": [
+              "lg:min-h-[500px]",
+              "bg-white",
+              "relative",
+              "rounded-lg",
+              "shadow-md",
+              "hover:shadow-sm",
+              "transition-shadow",
+              "h-full"
+            ],
+            "id": null,
+            "children_count": 18,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "article",
+            "classes": [
+              "bg-white",
+              "relative",
+              "rounded-lg",
+              "shadow-md",
+              "hover:shadow-sm",
+              "transition-shadow",
+              "grid",
+              "grid-cols-3",
+              "min-h-[135px]"
+            ],
+            "id": null,
+            "children_count": 12,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "article",
+            "classes": [
+              "bg-white",
+              "relative",
+              "rounded-lg",
+              "shadow-md",
+              "hover:shadow-sm",
+              "transition-shadow",
+              "grid",
+              "grid-cols-3",
+              "min-h-[135px]"
+            ],
+            "id": null,
+            "children_count": 12,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "article",
+            "classes": [
+              "bg-white",
+              "relative",
+              "rounded-lg",
+              "shadow-md",
+              "hover:shadow-sm",
+              "transition-shadow",
+              "grid",
+              "grid-cols-3",
+              "min-h-[135px]"
+            ],
+            "id": null,
+            "children_count": 12,
+            "has_links": true,
+            "has_headings": true
+          },
+          {
+            "tag": "article",
+            "classes": [
+              "bg-white",
+              "relative",
+              "rounded-lg",
+              "shadow-sm",
+              "hover:shadow-md",
+              "transition-shadow",
+              "flex",
+              "flex-col",
+              "h-full"
+            ],
+            "id": null,
+            "children_count": 13,
+            "has_links": true,
+            "has_headings": true
+          }
+        ],
+        "top_link_containers": [
+          {
+            "classes": [],
+            "links_count": 78,
+            "children_count": 635
+          },
+          {
+            "classes": [],
+            "links_count": 78,
+            "children_count": 634
+          },
+          {
+            "classes": [],
+            "links_count": 47,
+            "children_count": 458
+          },
+          {
+            "classes": [
+              "relative",
+              "container--boxed"
+            ],
+            "links_count": 36,
+            "children_count": 302
+          },
+          {
+            "classes": [],
+            "links_count": 36,
+            "children_count": 285
+          }
+        ]
+      },
+      "javascript_elements": {
+        "total_scripts": 21,
+        "inline_scripts": 2,
+        "external_scripts": 19,
+        "has_react": false,
+        "has_vue": false,
+        "has_angular": false,
+        "has_jquery": false,
+        "has_spa_indicators": true,
+        "data_attributes": 2
+      },
+      "recommended_selectors": [
+        {
+          "selector": "article",
+          "reason": "Successfully found 19 posts"
+        },
+        {
+          "selector": "a[href*=\"/batch\"]",
+          "reason": "Batch URL pattern"
+        },
+        {
+          "selector": ".batch-item, .issue-item",
+          "reason": "Newsletter patterns"
+        }
+      ],
+      "sample_elements": [
+        {
+          "type": "article",
+          "index": 0,
+          "html_snippet": "<article class=\"lg:min-h-[500px] bg-white relative rounded-lg shadow-md hover:shadow-sm transition-shadow h-full\" data-sentry-component=\"PostCard\" data-sentry-source-file=\"PostCardLarge.tsx\" data-testid=\"post-card-large\"><div class=\"aspect-w-16 aspect-h-9 lg:aspect-auto lg:w-full lg:h-full rounded-t-lg lg:rounded-lg overflow-hidden bg-slate-200\"><span style=\"box-sizing:border-box;display:block;overflow:hidden;width:initial;height:initial;background:none;opacity:1;border:0;margin:0;padding:0;posi...",
+          "text_content": "Sep 24, 2025AI Agents Spend Money, Online Betting Automates, ChatGPT Users Shift, Reinforcement Learning AcceleratesThe Batch AI News and Insights: Last week, China barred its major tech companies fro",
+          "classes": [
+            "lg:min-h-[500px]",
+            "bg-white",
+            "relative",
+            "rounded-lg",
+            "shadow-md",
+            "hover:shadow-sm",
+            "transition-shadow",
+            "h-full"
+          ],
+          "links_count": 2,
+          "headings": [
+            "AI Agents Spend Money, Online Betting Automates, ChatGPT Users Shift, Reinforcement Learning Accelerates"
+          ]
+        },
+        {
+          "type": "article",
+          "index": 1,
+          "html_snippet": "<article class=\"bg-white relative rounded-lg shadow-md hover:shadow-sm transition-shadow grid grid-cols-3 min-h-[135px]\" data-sentry-component=\"PostCardSmall\" data-sentry-source-file=\"PostCardSmall.tsx\"><div class=\"col-span-1 overflow-hidden rounded-l-lg aspect-w-16 aspect-h-9 bg-slate-200\"><span style=\"box-sizing:border-box;display:block;overflow:hidden;width:initial;height:initial;background:none;opacity:1;border:0;margin:0;padding:0;position:absolute;top:0;left:0;bottom:0;right:0\"><img alt=\"R...",
+          "text_content": "Reinforcement Learning Heats Up, White House Orders Muscular AI Policy, Computer Use Gains Momentum, Fine Control of Fine-TuningJan 29, 202513min read",
+          "classes": [
+            "bg-white",
+            "relative",
+            "rounded-lg",
+            "shadow-md",
+            "hover:shadow-sm",
+            "transition-shadow",
+            "grid",
+            "grid-cols-3",
+            "min-h-[135px]"
+          ],
+          "links_count": 1,
+          "headings": [
+            "Reinforcement Learning Heats Up, White House Orders Muscular AI Policy, Computer Use Gains Momentum, Fine Control of Fine-Tuning"
+          ]
+        },
+        {
+          "type": "article",
+          "index": 2,
+          "html_snippet": "<article class=\"bg-white relative rounded-lg shadow-md hover:shadow-sm transition-shadow grid grid-cols-3 min-h-[135px]\" data-sentry-component=\"PostCardSmall\" data-sentry-source-file=\"PostCardSmall.tsx\"><div class=\"col-span-1 overflow-hidden rounded-l-lg aspect-w-16 aspect-h-9 bg-slate-200\"><span style=\"box-sizing:border-box;display:block;overflow:hidden;width:initial;height:initial;background:none;opacity:1;border:0;margin:0;padding:0;position:absolute;top:0;left:0;bottom:0;right:0\"><img alt=\"B...",
+          "text_content": "DeepSeek Sharpens Its Reasoning: DeepSeek-R1, an affordable rival to OpenAI’s o1Jan 22, 20254min read",
+          "classes": [
+            "bg-white",
+            "relative",
+            "rounded-lg",
+            "shadow-md",
+            "hover:shadow-sm",
+            "transition-shadow",
+            "grid",
+            "grid-cols-3",
+            "min-h-[135px]"
+          ],
+          "links_count": 1,
+          "headings": [
+            "DeepSeek Sharpens Its Reasoning: DeepSeek-R1, an affordable rival to OpenAI’s o1"
+          ]
+        }
+      ]
+    }
+  },
+  "summary": {
+    "successful_analyses": 5,
+    "failed_analyses": 0,
+    "total_elements_analyzed": 6125,
+    "total_links_found": 841,
+    "total_blog_links_found": 362,
+    "sources_with_articles": 4,
+    "sources_with_js": 5,
+    "recommendations_by_source": {
+      "openai": 4,
+      "anthropic": 4,
+      "google": 4,
+      "huggingface": 3,
+      "deeplearning": 3
+    }
+  }
+}

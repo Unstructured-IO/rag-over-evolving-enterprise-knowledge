@@ -1,11 +1,17 @@
+# ============================================================
+# Environment and Secrets
+# ============================================================
 .env
-venv/
 .env.backup
+venv/
+
+# ============================================================
+# Python
+# ============================================================
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.DS_Store
 .Python
 build/
 develop-eggs/
@@ -22,17 +28,70 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+# ============================================================
+# System Files
+# ============================================================
+.DS_Store
+
+# ============================================================
+# Jupyter Notebooks
+# ============================================================
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ============================================================
+# Logs
+# ============================================================
+*.log
+
+# ============================================================
+# Scraped Data (keep scripts, ignore actual data)
+# ============================================================
+# Blog scraper outputs
+prototyping-scripts/blog-scraper-firecrawl/scraped-posts/
+prototyping-scripts/blog-scraper-firecrawl/scraped-directories/
+prototyping-scripts/blog-scraper-manual/blog-posts/scraped-posts/
+
+# ArXiv scraper outputs
+prototyping-scripts/arxiv-scraper/sample-outputs/
+
+# ============================================================
+# AI-Generated Content (keep folders with READMEs, ignore content)
+# ============================================================
+# Newsletter summaries and generated content
+prototyping-scripts/newsletter-creation/publication-summaries/*.json
+prototyping-scripts/newsletter-creation/newsletters/*.md
+
+# Keep the README files in output directories
+!prototyping-scripts/newsletter-creation/publication-summaries/README.md
+!prototyping-scripts/newsletter-creation/newsletters/README.md
+
+# ============================================================
+# Temporary Files
+# ============================================================
+*.tmp
+*.temp
 output-downloads-*/
 
+# ============================================================
+# Backup Files
+# ============================================================
+*.bak
 hybrid_rag_pipeline.py.bak
 hybrid_rag_pipeline_enriched.ipynb.bak
 
+# ============================================================
+# Project-Specific (archived/feedback materials)
+# ============================================================
 feedback/
 feedback_r1.md
 feedback_r1_cleaned.md
 feedback_r2.md
 feedback_r2_cleaned.md
-
 comparison-notebooks/
 
 refactor-plan.md
+
+implementation-plan/
+timestamp.sh

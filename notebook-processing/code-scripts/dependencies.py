@@ -5,12 +5,11 @@ def ensure_notebook_deps() -> None:
         "jupytext",
         "python-dotenv", 
         "unstructured-client",
-        "elasticsearch",
         "boto3",
         "PyYAML",
         "langchain",
-        "langchain-elasticsearch",
-        "langchain-openai"
+        "langchain-openai",
+        "pymongo"
     ]
     try:
         subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *packages])
@@ -33,8 +32,6 @@ from urllib.parse import urlparse
 
 import boto3
 from botocore.exceptions import ClientError, NoCredentialsError
-from elasticsearch import Elasticsearch
-from elasticsearch.helpers import bulk
 
 from unstructured_client import UnstructuredClient
 from unstructured_client.models.operations import (
@@ -64,13 +61,13 @@ UNSTRUCTURED_API_URL = os.getenv("UNSTRUCTURED_API_URL", "https://platform.unstr
 UNSTRUCTURED_API_KEY = os.getenv("UNSTRUCTURED_API_KEY")
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
-AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
+AWS_REGION = os.getenv("AWS_REGION")  # No default value as requested
 S3_SOURCE_BUCKET = os.getenv("S3_SOURCE_BUCKET")
 S3_DESTINATION_BUCKET = os.getenv("S3_DESTINATION_BUCKET")
 S3_OUTPUT_PREFIX = os.getenv("S3_OUTPUT_PREFIX", "")
-ELASTICSEARCH_HOST = os.getenv("ELASTICSEARCH_HOST")
-ELASTICSEARCH_API_KEY = os.getenv("ELASTICSEARCH_API_KEY")
-ELASTICSEARCH_INDEX = os.getenv("ELASTICSEARCH_INDEX", "sales-records-consolidated")
+MONGODB_URI = os.getenv("MONGODB_URI")
+MONGODB_DATABASE = os.getenv("MONGODB_DATABASE")
+MONGODB_COLLECTION = os.getenv("MONGODB_COLLECTION")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 # Validation
@@ -78,8 +75,10 @@ REQUIRED_VARS = {
     "UNSTRUCTURED_API_KEY": UNSTRUCTURED_API_KEY,
     "AWS_ACCESS_KEY_ID": AWS_ACCESS_KEY_ID,
     "AWS_SECRET_ACCESS_KEY": AWS_SECRET_ACCESS_KEY,
-    "ELASTICSEARCH_HOST": ELASTICSEARCH_HOST,
-    "ELASTICSEARCH_API_KEY": ELASTICSEARCH_API_KEY,
+    "AWS_REGION": AWS_REGION,
+    "MONGODB_URI": MONGODB_URI,
+    "MONGODB_DATABASE": MONGODB_DATABASE,
+    "MONGODB_COLLECTION": MONGODB_COLLECTION,
     "S3_SOURCE_BUCKET": S3_SOURCE_BUCKET,
 }
 
