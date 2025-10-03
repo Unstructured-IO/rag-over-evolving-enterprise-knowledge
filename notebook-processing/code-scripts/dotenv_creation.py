@@ -9,7 +9,7 @@ def create_dotenv_file():
         print("💡 Using existing .env file with current configuration")
         return
     
-    env_content = """# Image Processing Pipeline Environment Configuration
+    env_content = """# AI Newsletter Pipeline Environment Configuration
 # Fill in your actual values below
 # Configuration - Set these explicitly
 
@@ -36,7 +36,7 @@ MONGODB_COLLECTION="documents"
 # ===================================================================
 # PIPELINE DATA SOURCES
 # ===================================================================
-S3_SOURCE_BUCKET="example-data-bose-headphones"
+S3_SOURCE_BUCKET="your-s3-bucket-name"
 
 # ===================================================================
 # OPENAI API CONFIGURATION 
@@ -49,8 +49,8 @@ OPENAI_API_KEY="your-openai-api-key"
     
     print("✅ Created .env file with placeholder values")
     print("📝 Please edit the .env file and replace the placeholder values with your actual credentials")
-    print("🔑 Required: UNSTRUCTURED_API_KEY, AWS credentials, MongoDB credentials")
-    print("📁 S3_SOURCE_BUCKET should point to your PDF documents")
-    print("🤖 OPENAI_API_KEY needed for AI-powered image descriptions")
+    print("🔑 Required: UNSTRUCTURED_API_KEY, AWS credentials, MongoDB credentials, Firecrawl API key")
+    print("📁 S3_SOURCE_BUCKET should point to your AI content storage bucket")
+    print("🤖 OPENAI_API_KEY needed for AI-powered summarization and newsletter generation")
 
 create_dotenv_file()

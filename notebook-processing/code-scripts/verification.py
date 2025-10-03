@@ -14,7 +14,7 @@ def print_pipeline_summary(workflow_id, job_id):
     print("💡 Monitor job progress at: https://platform.unstructured.io")
     print("=" * 80)
 
-def verify_customer_support_results(job_id=None):
+def verify_pipeline_results(job_id=None):
     """
     Verify the document processing pipeline results by checking job status.
     
@@ -65,10 +65,3 @@ def verify_customer_support_results(job_id=None):
     except Exception as e:
         print(f"❌ Error verifying results: {e}")
         print("💡 This is normal if workflow is still processing or if there is a connection issue.")
-
-def run_verification_with_images(job_id):
-    """
-    Legacy wrapper function - now just calls verify_customer_support_results with job_id.
-    Use verify_customer_support_results(job_id) directly instead.
-    """
-    verify_customer_support_results(job_id)

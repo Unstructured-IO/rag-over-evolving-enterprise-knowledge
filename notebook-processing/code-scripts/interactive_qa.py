@@ -1,6 +1,6 @@
 print("🤔 Interactive Q&A Placeholder")
 print("=" * 60)
 print("📝 Note: Interactive Q&A functionality has been temporarily disabled.")
-print("🔧 Focus is currently on the core image processing pipeline.")
+print("🔧 Focus is currently on the core newsletter generation pipeline.")
 print("💡 Interactive Q&A features will be implemented in a future update.")
 print("=" * 60) 

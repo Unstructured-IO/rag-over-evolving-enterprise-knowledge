@@ -9,7 +9,10 @@ def ensure_notebook_deps() -> None:
         "PyYAML",
         "langchain",
         "langchain-openai",
-        "pymongo"
+        "pymongo",
+        "firecrawl-py",
+        "arxiv",
+        "python-dateutil"
     ]
     try:
         subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *packages])
@@ -61,7 +64,7 @@ UNSTRUCTURED_API_URL = os.getenv("UNSTRUCTURED_API_URL", "https://platform.unstr
 UNSTRUCTURED_API_KEY = os.getenv("UNSTRUCTURED_API_KEY")
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
-AWS_REGION = os.getenv("AWS_REGION")  # No default value as requested
+AWS_REGION = os.getenv("AWS_REGION")
 S3_SOURCE_BUCKET = os.getenv("S3_SOURCE_BUCKET")
 S3_DESTINATION_BUCKET = os.getenv("S3_DESTINATION_BUCKET")
 S3_OUTPUT_PREFIX = os.getenv("S3_OUTPUT_PREFIX", "")
@@ -69,6 +72,7 @@ MONGODB_URI = os.getenv("MONGODB_URI")
 MONGODB_DATABASE = os.getenv("MONGODB_DATABASE")
 MONGODB_COLLECTION = os.getenv("MONGODB_COLLECTION")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY")
 
 # Validation
 REQUIRED_VARS = {

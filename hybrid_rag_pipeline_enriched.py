@@ -1,40 +1,65 @@
 #!/usr/bin/env python3
 # %% [markdown]
-# # Building a High-Resolution Document Processing System
+# # Building an AI Weekly Newsletter Pipeline
 # 
-# Enterprise documents contain rich textual information across various formats—PDFs, HTML pages, technical documentation, and web content—but extracting this text with high fidelity while preserving document structure can be challenging. When you need to process diverse document types and maintain page-level organization, you need detailed processing that captures every element accurately.
+# The AI industry moves fast. Every week brings new research papers, blog posts, product announcements, and technical breakthroughs. Keeping up with developments from ArXiv, OpenAI, Anthropic, Hugging Face, DeepLearning.AI, and other sources can be overwhelming. How do you stay informed without spending hours reading through dozens of publications?
 # 
 # ## The Challenge
 # 
-# Standard document processing can miss important structural details, lose table formatting, or merge content across pages inappropriately. For newsletter generation and document summarization, maintaining document structure and page boundaries is critical for creating coherent summaries.
+# AI news comes in many formats—research papers (PDFs), blog posts (HTML), newsletters, and articles. Manually tracking and summarizing content from multiple sources is time-consuming and often incomplete. What busy professionals need is an automated system that collects relevant AI content and generates a concise weekly summary of what matters.
 # 
 # ## The Solution
 # 
-# Unstructured's high-resolution (hi_res) processing strategy provides detailed document analysis with advanced table detection and structure preservation. Combined with page-based chunking, this approach maintains natural document boundaries while ensuring comprehensive text extraction and proper formatting.
+# This notebook demonstrates an end-to-end pipeline for collecting, processing, and summarizing AI industry content into a weekly newsletter. We use:
+# - **Automated scraping** to collect recent AI papers and blog posts
+# - **Unstructured's hi_res processing** to extract clean text from PDFs and HTML
+# - **AI-powered summarization** to create concise, actionable summaries
+# - **Customizable prompts** so you can tailor the newsletter to your audience
 # 
 # ## What We'll Build
 # 
-# In this tutorial, we'll create a document processing system that processes text content from both PDF documents and HTML files in S3 using high-resolution partitioning and page-based chunking, storing the structured text in a searchable knowledge base ready for summarization and newsletter generation.
+# A complete weekly AI newsletter system that scrapes the last 7 days of content from ArXiv and leading AI blogs, processes the documents through Unstructured's API, and generates both detailed summaries and an executive brief.
 # 
 # ```
-# ┌─────────────────┐                           ┌─────────────────────────┐
-# │   S3 Content    │──── HI-RES WORKFLOW ─────▶│                         │
-# │ (PDFs & HTML)   │                           │    Unstructured API     │
-# └─────────────────┘                           │                         │
-#                                               │   Hi-Res Partitioning   │
-#                                               │   • Table Detection     │
-#                                               │   • Structure Preserv.  │
-#                                               │   • Page Chunking       │
-#                                               │                         │
-#                                               └────────────┬────────────┘
-#                                                            │
-#                                               ┌────────────▼────────────┐
-#                                               │  scraped-publications   │
-#                                               │  (Structured Content)   │
-#                                               └─────────────────────────┘
+# ┌──────────────────────────────────────────┐
+# │  WEEKLY DATA COLLECTION (Last 7 Days)   │
+# ├──────────────────────────────────────────┤
+# │  • ArXiv Papers (PDFs)                   │
+# │  • Hugging Face Blog (HTML)              │
+# │  • OpenAI News (HTML)                    │
+# │  • DeepLearning.AI Batch (HTML)          │
+# │  • Anthropic Research (HTML)             │
+# └────────────────┬─────────────────────────┘
+#                  │
+#                  ▼
+# ┌──────────────────────────────────────────┐
+# │      S3 Storage (Collected Content)      │
+# └────────────────┬─────────────────────────┘
+#                  │
+#                  ▼
+# ┌──────────────────────────────────────────┐
+# │    Unstructured API Processing           │
+# │    • Hi-Res PDF Partitioning             │
+# │    • HTML Text Extraction                │
+# │    • Page-Based Chunking                 │
+# └────────────────┬─────────────────────────┘
+#                  │
+#                  ▼
+# ┌──────────────────────────────────────────┐
+# │    MongoDB (Structured Content)          │
+# └────────────────┬─────────────────────────┘
+#                  │
+#                  ▼
+# ┌──────────────────────────────────────────┐
+# │    AI Summarization & Newsletter Gen     │
+# │    • Detailed Publication Summaries      │
+# │    • Executive Brief (~700 words)        │
+# └──────────────────────────────────────────┘
 # ```
 # 
-# By the end, you'll have a working system that can process and extract structured text content from both PDF documents and HTML files, maintaining page boundaries for effective summarization and newsletter generation.
+# **Note**: In production, you would run the scraping daily via cron job. For this demo, we simulate a week's worth of data collection by scraping 7 days of content in one batch.
+# 
+# By the end, you'll have a working system that can automatically generate weekly AI newsletters tailored to your needs.
 
 # %% [markdown]
 # ## Getting Started: Your Unstructured API Key
@@ -71,7 +96,7 @@ def create_dotenv_file():
         print("💡 Using existing .env file with current configuration")
         return
     
-    env_content = """# Image Processing Pipeline Environment Configuration
+    env_content = """# AI Newsletter Pipeline Environment Configuration
 # Fill in your actual values below
 # Configuration - Set these explicitly
 
@@ -98,7 +123,7 @@ MONGODB_COLLECTION="documents"
 # ===================================================================
 # PIPELINE DATA SOURCES
 # ===================================================================
-S3_SOURCE_BUCKET="example-data-bose-headphones"
+S3_SOURCE_BUCKET="your-s3-bucket-name"
 
 # ===================================================================
 # OPENAI API CONFIGURATION 
@@ -111,9 +136,9 @@ OPENAI_API_KEY="your-openai-api-key"
     
     print("✅ Created .env file with placeholder values")
     print("📝 Please edit the .env file and replace the placeholder values with your actual credentials")
-    print("🔑 Required: UNSTRUCTURED_API_KEY, AWS credentials, MongoDB credentials")
-    print("📁 S3_SOURCE_BUCKET should point to your PDF documents")
-    print("🤖 OPENAI_API_KEY needed for AI-powered image descriptions")
+    print("🔑 Required: UNSTRUCTURED_API_KEY, AWS credentials, MongoDB credentials, Firecrawl API key")
+    print("📁 S3_SOURCE_BUCKET should point to your AI content storage bucket")
+    print("🤖 OPENAI_API_KEY needed for AI-powered summarization and newsletter generation")
 
 create_dotenv_file()
 
@@ -134,7 +159,10 @@ def ensure_notebook_deps() -> None:
         "PyYAML",
         "langchain",
         "langchain-openai",
-        "pymongo"
+        "pymongo",
+        "firecrawl-py",
+        "arxiv",
+        "python-dateutil"
     ]
     try:
         subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *packages])
@@ -186,7 +214,7 @@ UNSTRUCTURED_API_URL = os.getenv("UNSTRUCTURED_API_URL", "https://platform.unstr
 UNSTRUCTURED_API_KEY = os.getenv("UNSTRUCTURED_API_KEY")
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
-AWS_REGION = os.getenv("AWS_REGION")  # No default value as requested
+AWS_REGION = os.getenv("AWS_REGION")
 S3_SOURCE_BUCKET = os.getenv("S3_SOURCE_BUCKET")
 S3_DESTINATION_BUCKET = os.getenv("S3_DESTINATION_BUCKET")
 S3_OUTPUT_PREFIX = os.getenv("S3_OUTPUT_PREFIX", "")
@@ -194,6 +222,7 @@ MONGODB_URI = os.getenv("MONGODB_URI")
 MONGODB_DATABASE = os.getenv("MONGODB_DATABASE")
 MONGODB_COLLECTION = os.getenv("MONGODB_COLLECTION")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY")
 
 # Validation
 REQUIRED_VARS = {
@@ -216,24 +245,432 @@ if missing_vars:
 print("✅ Configuration loaded successfully")
 
 # %% [markdown]
-# ## AWS S3: Your Document Repository
+# ## AWS S3: Your Content Collection Repository
 # 
-# Now that we have our environment configured, let's set up the data source for our auto document processing system. Your PDF documents and HTML files need to be accessible via S3, where your product manuals, technical documentation, web content, and other document types live, waiting to be processed into searchable text content.
+# Now that we have our environment configured, let's set up S3 as the central repository for collected AI content. The scraping pipeline will deposit PDFs (ArXiv papers) and HTML files (blog posts) into your S3 bucket, where they'll be ready for processing by the Unstructured API.
 # 
 # ### What You Need
 # 
-# **An existing S3 bucket** containing the documents you want to process with auto partitioning. This can include PDF documents, HTML files, or other supported document formats. For this tutorial, we'll use sample documents, but in production, this would be your actual business documents.
+# **An existing S3 bucket** to store scraped AI content. The following sections will automatically populate this bucket with:
+# - Recent AI/ML research papers from ArXiv (PDF format)
+# - Blog posts from Hugging Face, OpenAI, DeepLearning.AI, and Anthropic (HTML format)
 # 
-# > **Note**: This tutorial assumes you have an existing S3 bucket with documents in supported formats (PDF, HTML, etc.). For detailed S3 setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/api-services/source-connectors/s3).
+# > **Note**: You'll need an AWS account with S3 access, an IAM user with read/write permissions, and your access keys (Access Key ID and Secret Access Key). For detailed S3 setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/api-services/source-connectors/s3).
 # 
-# You'll need an AWS account with S3 access, an IAM user with S3 read permissions for your bucket, and access keys (Access Key ID and Secret Access Key).
+# ### Weekly Collection Strategy
+# 
+# In production, you would run the scraping scripts daily (via cron job or scheduled Lambda function) to continuously collect fresh AI content. For this demo notebook, we scrape the **last 7 days** of content in one batch to simulate a week's worth of data collection. You can adjust the `DAYS_BACK` parameter in each scraping cell to collect more or less content.
+# 
+# **Adaptable to Other Use Cases**: This same approach can be adapted for competitor tracking, industry news monitoring, internal document aggregation, or any scenario where you need to collect and summarize content from multiple sources regularly.
 
 # %% [markdown]
 # ### Example Document Content
 # 
-# The following image shows what a document being processed might look like. This demonstrates the type of visual-rich content that will be processed, with images extracted and AI-generated descriptions created for searchable visual knowledge.
+# The following sections will scrape AI research papers and blog posts, automatically populating your S3 bucket with fresh content for processing.
 
-# [[IMG:EXAMPLE_DOCUMENT_IMAGE]]  # Image disabled - use --include-images to enable
+# %% [markdown]
+# ## Automated Content Scraping: Gathering AI Industry Intelligence
+# 
+# The first step in building a weekly AI newsletter is collecting content from multiple sources. This section demonstrates automated scraping that gathers the **last 7 days** of AI research papers and blog posts, simulating what would typically run daily in production.
+# 
+# **Data Sources:**
+# 1. **ArXiv** - Recent AI/ML research papers from cs.AI, cs.LG, cs.CL, cs.CV, and cs.NE categories
+# 2. **AI Company Blogs** - Blog posts from Hugging Face, OpenAI, DeepLearning.AI, and Anthropic
+# 
+# **Process Flow:**
+# ```
+# ArXiv API → PDFs → S3
+# Firecrawl API → Blog HTML → S3
+#                      ↓
+#             Unstructured Processing → MongoDB → AI Summarization
+# ```
+# 
+# **Note**: In production, you would schedule these scraping scripts to run daily (e.g., via cron job, AWS Lambda, or GitHub Actions) and accumulate content throughout the week. For this demo, we scrape 7 days of content in one batch to simulate a week's worth of collection.
+
+# %% [markdown]
+# ### Scraping ArXiv Research Papers
+# 
+# This cell scrapes recent AI/ML papers from ArXiv, filters them by category, and uploads PDFs directly to your S3 bucket. The default configuration collects papers from the **last 7 days** to simulate a week's worth of content.
+# 
+# The cell searches ArXiv for papers matching your criteria, downloads PDFs, and uploads them to S3 under `arxiv/papers/`. Customize the `SEARCH_QUERY`, `MAX_RESULTS`, `ARXIV_CATEGORIES`, and `DAYS_BACK` parameters below to focus on specific topics or adjust the date range.
+
+# %%
+# ============================================================
+# CONFIGURATION - Customize these parameters
+# ============================================================
+
+# Search configuration
+SEARCH_QUERY = "artificial intelligence OR machine learning"
+MAX_RESULTS = 10  # Number of papers to retrieve
+DAYS_BACK = 7  # How many days back to search
+ARXIV_CATEGORIES = ["cs.AI", "cs.LG", "cs.CL", "cs.CV", "cs.NE"]  # AI/ML categories
+
+# ============================================================
+# ArXiv Scraping Logic
+# ============================================================
+
+import arxiv
+from datetime import datetime, timedelta
+from io import BytesIO
+
+print("="*60)
+print("📚 ARXIV PAPER SCRAPING")
+print("="*60)
+
+# Calculate date threshold (timezone-aware to match arxiv library)
+from datetime import timezone
+date_threshold = datetime.now(timezone.utc) - timedelta(days=DAYS_BACK)
+print(f"\n🔍 Searching for papers from the last {DAYS_BACK} days")
+print(f"   Query: {SEARCH_QUERY}")
+print(f"   Max results: {MAX_RESULTS}")
+print(f"   Categories: {', '.join(ARXIV_CATEGORIES)}")
+
+# Initialize S3 client
+s3 = boto3.client(
+    's3',
+    aws_access_key_id=AWS_ACCESS_KEY_ID,
+    aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+    region_name=AWS_REGION
+)
+
+# Search ArXiv
+print(f"\n📥 Searching ArXiv...")
+client = arxiv.Client()
+search = arxiv.Search(
+    query=SEARCH_QUERY,
+    max_results=MAX_RESULTS,
+    sort_by=arxiv.SortCriterion.SubmittedDate
+)
+
+results = list(client.results(search))
+print(f"✅ Found {len(results)} papers")
+
+# Filter and upload papers
+scraped_count = 0
+skipped_count = 0
+
+for paper in results:
+    # Check if paper is in desired categories
+    categories = [cat.split('.')[-1] for cat in paper.categories]
+    if not any(cat in ARXIV_CATEGORIES for cat in paper.categories):
+        skipped_count += 1
+        continue
+    
+    # Check if paper is recent enough (both datetimes are now timezone-aware)
+    if paper.published < date_threshold:
+        skipped_count += 1
+        continue
+    
+    print(f"\n📄 Processing: {paper.title[:60]}...")
+    print(f"   ArXiv ID: {paper.entry_id.split('/')[-1]}")
+    print(f"   Published: {paper.published.strftime('%Y-%m-%d')}")
+    print(f"   Categories: {', '.join(paper.categories[:3])}")
+    
+    try:
+        # Download PDF
+        pdf_url = paper.pdf_url
+        pdf_response = requests.get(pdf_url, timeout=30)
+        pdf_content = pdf_response.content
+        
+        # Generate S3 key
+        arxiv_id = paper.entry_id.split('/')[-1].replace('.', 'v')
+        s3_key = f"arxiv/papers/{arxiv_id}.pdf"
+        
+        # Upload to S3
+        s3.put_object(
+            Bucket=S3_SOURCE_BUCKET,
+            Key=s3_key,
+            Body=pdf_content,
+            ContentType='application/pdf',
+            Metadata={
+                'title': paper.title[:1000],  # S3 metadata has size limits
+                'published': paper.published.isoformat(),
+                'arxiv_id': arxiv_id,
+                'source': 'arxiv'
+            }
+        )
+        
+        print(f"   ✅ Uploaded to s3://{S3_SOURCE_BUCKET}/{s3_key}")
+        scraped_count += 1
+        
+    except Exception as e:
+        print(f"   ❌ Error: {str(e)[:100]}")
+        skipped_count += 1
+
+# Summary
+print(f"\n{'='*60}")
+print(f"✅ ARXIV SCRAPING COMPLETE")
+print(f"{'='*60}")
+print(f"   📥 Papers scraped: {scraped_count}")
+print(f"   ⏭️  Papers skipped: {skipped_count}")
+print(f"   📦 S3 Bucket: {S3_SOURCE_BUCKET}")
+print(f"   📁 S3 Prefix: arxiv/papers/") 
+
+# %% [markdown]
+# ### Scraping AI Company Blogs with Firecrawl
+# 
+# This cell uses Firecrawl to scrape recent blog posts from Hugging Face, OpenAI, DeepLearning.AI, and Anthropic, extracting clean HTML content. The default configuration collects posts from the **last 7 days** and uploads them to S3 under `blog-posts/{source}/` with metadata.
+# 
+# Firecrawl handles JavaScript-rendered content and provides clean HTML output, making it ideal for scraping modern AI company blogs. Customize the `DAYS_BACK` parameter or modify the `BLOG_SOURCES` dictionary below to add/remove sources.
+
+# %%
+# ============================================================
+# CONFIGURATION - Customize these parameters
+# ============================================================
+
+# Scraping configuration
+DAYS_BACK = 7  # How many days of recent posts to retrieve
+
+# Blog source URLs (pre-configured)
+BLOG_SOURCES = {
+    "huggingface": {
+        "name": "Hugging Face",
+        "directory_url": "https://huggingface.co/blog",
+        "icon": "🤗"
+    },
+    "openai": {
+        "name": "OpenAI",
+        "directory_url": "https://openai.com/news/",
+        "icon": "🚀"
+    },
+    "deeplearning": {
+        "name": "DeepLearning.AI",
+        "directory_url": "https://www.deeplearning.ai/the-batch/",
+        "icon": "📚"
+    },
+    "anthropic": {
+        "name": "Anthropic",
+        "directory_url": "https://www.anthropic.com/research",
+        "icon": "🔬"
+    }
+}
+
+# ============================================================
+# Blog Scraping Logic with Firecrawl
+# ============================================================
+
+from firecrawl import Firecrawl
+from datetime import datetime, timedelta
+from urllib.parse import urlparse
+import re
+
+print("="*60)
+print("🌐 BLOG SCRAPING WITH FIRECRAWL")
+print("="*60)
+
+# Helper function to convert Firecrawl Document objects to dictionaries
+def convert_document_to_dict(doc):
+    """Convert Firecrawl Document object to dictionary format."""
+    if isinstance(doc, dict):
+        return doc
+    
+    # Handle Document object from newer firecrawl-py versions
+    result_dict = {}
+    
+    # Get attributes from the Document object
+    if hasattr(doc, 'markdown'):
+        result_dict['markdown'] = doc.markdown
+    if hasattr(doc, 'html'):
+        result_dict['html'] = doc.html
+    if hasattr(doc, 'links'):
+        result_dict['links'] = doc.links if doc.links else []
+    if hasattr(doc, 'metadata'):
+        # metadata is also an object, convert to dict
+        metadata_obj = doc.metadata
+        if metadata_obj:
+            if isinstance(metadata_obj, dict):
+                result_dict['metadata'] = metadata_obj
+            else:
+                # Convert metadata object to dict using __dict__ or vars()
+                result_dict['metadata'] = vars(metadata_obj) if hasattr(metadata_obj, '__dict__') else {}
+        else:
+            result_dict['metadata'] = {}
+    if hasattr(doc, 'extract'):
+        result_dict['json'] = doc.extract
+        
+    return result_dict
+
+# Filter blog links to exclude non-blog content
+def filter_blog_links(links, source_key, directory_url):
+    """Filter links to find actual blog posts, excluding images, profiles, etc."""
+    # Blacklist of specific URLs to exclude
+    EXCLUDED_URLS = [
+        'https://huggingface.co/blog/community',
+        'https://anthropic.com/press-kit',
+    ]
+    
+    # Extract domain from directory URL
+    directory_domain = urlparse(directory_url).netloc
+    
+    blog_links = []
+    
+    for link in links:
+        if not isinstance(link, str):
+            continue
+        
+        # Skip non-HTTP protocols
+        if not link.startswith('http'):
+            continue
+        
+        # Skip image files
+        if any(link.lower().endswith(ext) for ext in ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp']):
+            continue
+        
+        # Skip CDN and avatar URLs
+        if 'cdn-avatars' in link or '/assets/' in link:
+            continue
+        
+        # Only include links from the same domain
+        link_domain = urlparse(link).netloc
+        if link_domain != directory_domain:
+            continue
+        
+        # Source-specific filtering
+        if source_key == 'huggingface':
+            # Must have /blog/ and content after it (not just directory or community)
+            if '/blog/' in link:
+                blog_parts = link.split('/blog/')
+                if len(blog_parts) > 1 and blog_parts[1].strip('/'):
+                    # Exclude community page
+                    if link not in EXCLUDED_URLS:
+                        blog_links.append(link)
+                        
+        elif source_key == 'deeplearning':
+            # Must have /the-batch/ but NOT /tag/ (tag pages are navigation)
+            if '/the-batch/' in link and '/tag/' not in link:
+                blog_links.append(link)
+                
+        elif source_key == 'anthropic':
+            # Include both /news/ and /research/ posts
+            if '/news/' in link or '/research/' in link:
+                if link not in EXCLUDED_URLS:
+                    blog_links.append(link)
+                    
+        elif source_key == 'openai':
+            # OpenAI uses /index/ for actual articles
+            if '/index/' in link:
+                # Exclude category pages that end with these paths
+                category_pages = ['/product-releases/', '/research/', '/safety-alignment/', '/news/']
+                is_category = any(link.endswith(cat) for cat in category_pages)
+                if not is_category:
+                    blog_links.append(link)
+    
+    # Remove duplicates and sort
+    return sorted(list(set(blog_links)))
+
+# Initialize Firecrawl and S3
+firecrawl_client = Firecrawl(api_key=FIRECRAWL_API_KEY)
+s3 = boto3.client(
+    's3',
+    aws_access_key_id=AWS_ACCESS_KEY_ID,
+    aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+    region_name=AWS_REGION
+)
+
+date_threshold = datetime.now() - timedelta(days=DAYS_BACK)
+print(f"\n🔍 Scraping posts from the last {DAYS_BACK} days")
+print(f"   Sources: {len(BLOG_SOURCES)}")
+
+total_scraped = 0
+
+for source_key, source_info in BLOG_SOURCES.items():
+    icon = source_info["icon"]
+    name = source_info["name"]
+    directory_url = source_info["directory_url"]
+    
+    print(f"\n{icon} {name}")
+    print(f"   {'─'*50}")
+    print(f"   📍 {directory_url}")
+    
+    try:
+        # Scrape directory page with link extraction
+        print(f"   🔄 Scraping directory...")
+        directory_result_raw = firecrawl_client.scrape(
+            url=directory_url,
+            formats=["markdown", "html", "links"],
+            only_main_content=True
+        )
+        
+        # Convert Document to dict
+        directory_result = convert_document_to_dict(directory_result_raw)
+        
+        if not directory_result:
+            print(f"   ❌ Failed to scrape directory")
+            continue
+        
+        # Extract and filter blog links
+        all_links = directory_result.get('links', [])
+        blog_links = filter_blog_links(all_links, source_key, directory_url)
+        
+        print(f"   ✅ Found {len(blog_links)} blog post links")
+        
+        # Limit to 10 posts per source for demo
+        post_urls = blog_links[:10]
+        
+        # Scrape individual posts
+        scraped_count = 0
+        for post_url in post_urls:
+            try:
+                # Add delay to be respectful
+                import time
+                time.sleep(1)
+                
+                print(f"   📥 Scraping: {post_url[:60]}...")
+                
+                # Scrape post with HTML format
+                post_result_raw = firecrawl_client.scrape(
+                    url=post_url,
+                    formats=["html"],
+                    only_main_content=True
+                )
+                
+                # Convert Document to dict
+                post_result = convert_document_to_dict(post_result_raw)
+                
+                if not post_result or not post_result.get('html'):
+                    print(f"      ⚠️  No HTML returned")
+                    continue
+                
+                html_content = post_result['html']
+                
+                # Generate S3 key
+                url_path = urlparse(post_url).path.strip('/').replace('/', '_')
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                s3_key = f"blog-posts/{source_key}/{url_path}_{timestamp}.html"
+                
+                # Upload to S3
+                s3.put_object(
+                    Bucket=S3_SOURCE_BUCKET,
+                    Key=s3_key,
+                    Body=html_content.encode('utf-8'),
+                    ContentType='text/html',
+                    Metadata={
+                        'url': post_url[:1000],
+                        'source': source_key,
+                        'scraped_at': datetime.now().isoformat()
+                    }
+                )
+                
+                print(f"      ✅ Uploaded to S3")
+                scraped_count += 1
+                total_scraped += 1
+                
+            except Exception as e:
+                print(f"      ❌ Error: {str(e)[:100]}")
+        
+        print(f"   📊 Scraped {scraped_count} posts from {name}")
+        
+    except Exception as e:
+        print(f"   ❌ Error scraping {name}: {str(e)[:100]}")
+
+# Summary
+print(f"\n{'='*60}")
+print(f"✅ BLOG SCRAPING COMPLETE")
+print(f"{'='*60}")
+print(f"   📥 Total posts scraped: {total_scraped}")
+print(f"   📦 S3 Bucket: {S3_SOURCE_BUCKET}")
+print(f"   📁 S3 Prefix: blog-posts/")
+print(f"\n💡 Note: Posts are now ready for Unstructured processing!") 
 
 # %% [markdown]
 # ## S3 Source Connector
@@ -313,42 +750,21 @@ else:
 # 
 # ### Why MongoDB for Newsletter Pipeline
 # 
-# MongoDB's flexible document structure is ideal for storing diverse content types from multiple sources (ArXiv papers, blog posts, etc.). Each document in the collection contains the full text content and metadata (source, date, URL) ready for summarization.
+# MongoDB's flexible document structure is ideal for storing diverse content types from multiple sources (ArXiv papers, blog posts, etc.). The pipeline uses page-based chunking to preserve document structure while keeping chunks at a manageable size for downstream summarization.
 # 
-# The destination collection structure is optimized for newsletter generation:
+# Each MongoDB document represents one page-level chunk (CompositeElement) containing the full text and metadata:
 # ```json
 # {
 #   "_id": "unique_identifier",
 #   "element_id": "element_uuid",
-#   "type": "NarrativeText",
-#   "text": "Full text content from document",
-#   "metadata": {
-#     "filename": "arxiv_paper.pdf",
-#     "source": "arxiv",
-#     "url": "https://arxiv.org/abs/...",
-#     "downloaded_at": "2025-09-30T...",
-#     "processed_at": "2025-09-30T...",
-#     "filetype": "pdf",
-#     "page_number": 1,
-#     "languages": ["en"]
-#   }
-# }
-# ```
-# 
-# Example document transformation:
-# ```
-# Before: [PDF file in S3: arxiv_2501.12345.pdf]
-# 
-# After: {
-#   "_id": "uuid_001",
-#   "type": "Title",
-#   "text": "Advanced Techniques in Large Language Model Training",
+#   "type": "CompositeElement",
+#   "text": "Full text content from this page/chunk (up to 6k characters)",
 #   "metadata": {
 #     "filename": "arxiv_2501.12345.pdf",
-#     "source": "arxiv",
-#     "arxiv_id": "2501.12345",
-#     "downloaded_at": "2025-09-25T10:30:00Z",
-#     "filetype": "pdf"
+#     "filetype": "application/pdf",
+#     "page_number": 1,
+#     "languages": ["eng"],
+#     "orig_elements": "eJy..."
 #   }
 # }
 # ```
@@ -358,9 +774,7 @@ else:
 # %% [markdown]
 # ### Example Output Data Structure
 # 
-# After processing, the pipeline creates a MongoDB collection containing extracted text content and metadata from documents. The processed data includes element types (Title, NarrativeText, ListItem, etc.), full text content, source metadata, and processing timestamps for downstream summarization and newsletter generation.
-
-# [[IMG:EXAMPLE_OUTPUT_IMAGE]]  # Image disabled - use --include-images to enable
+# After processing, the pipeline creates a MongoDB collection containing page-level chunks (CompositeElements) with extracted text content and metadata from documents. Each document includes the full text from one page or chunk, source information, and processing metadata ready for downstream summarization and newsletter generation.
 
 # %% [markdown]
 # ## MongoDB Configuration and Collection Setup
@@ -743,7 +1157,7 @@ def print_pipeline_summary(workflow_id, job_id):
     print("💡 Monitor job progress at: https://platform.unstructured.io")
     print("=" * 80)
 
-def verify_customer_support_results(job_id=None):
+def verify_pipeline_results(job_id=None):
     """
     Verify the document processing pipeline results by checking job status.
     
@@ -794,13 +1208,6 @@ def verify_customer_support_results(job_id=None):
     except Exception as e:
         print(f"❌ Error verifying results: {e}")
         print("💡 This is normal if workflow is still processing or if there is a connection issue.")
-
-def run_verification_with_images(job_id):
-    """
-    Legacy wrapper function - now just calls verify_customer_support_results with job_id.
-    Use verify_customer_support_results(job_id) directly instead.
-    """
-    verify_customer_support_results(job_id)
 
 # %% [markdown]
 # ## Orchestrating Your Complete Document Processing Pipeline
@@ -991,16 +1398,16 @@ try:
     # Try to access job_id variable
     if 'job_id' in locals() or 'job_id' in globals():
         print(f"📋 Using job_id from main pipeline: {job_id}")
-        verify_customer_support_results(job_id)
+        verify_pipeline_results(job_id)
     else:
         print("⚠️  job_id not found - running verification without job polling")
-        verify_customer_support_results()
+        verify_pipeline_results()
 except NameError:
     print("⚠️  job_id variable not defined - running verification without job polling")
-    verify_customer_support_results()
+    verify_pipeline_results()
 except Exception as e:
     print(f"⚠️  Error accessing job_id: {e} - running verification without job polling")
-    verify_customer_support_results() 
+    verify_pipeline_results() 
 
 # %% [markdown]
 # ## Generating AI Newsletters from Processed Documents

@@ -1,6 +1,6 @@
 print("🤖 RAG Demo Placeholder")
 print("=" * 60)
 print("📝 Note: RAG demonstration functionality has been temporarily disabled.")
-print("🔧 Focus is currently on the core image processing pipeline.")
+print("🔧 Focus is currently on the core newsletter generation pipeline.")
 print("💡 RAG features will be implemented in a future update.")
 print("=" * 60)

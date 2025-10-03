@@ -3,6 +3,8 @@
 
 DEPENDENCIES: code-scripts/dependencies.py
 DOTENV_CREATION: code-scripts/dotenv_creation.py
+ARXIV_SCRAPER: code-scripts/arxiv_scraper.py
+BLOG_SCRAPER: code-scripts/blog_scraper.py
 S3_CONNECTOR: code-scripts/s3_connector.py
 ES_CONNECTOR: code-scripts/es_connector.py
 CONNECTORS: code-scripts/connectors.py
