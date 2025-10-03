@@ -19,4 +19,5 @@ except NameError:
     verify_pipeline_results()
 except Exception as e:
     print(f"⚠️  Error accessing job_id: {e} - running verification without job polling")
-    verify_pipeline_results() 
+    verify_pipeline_results()
+

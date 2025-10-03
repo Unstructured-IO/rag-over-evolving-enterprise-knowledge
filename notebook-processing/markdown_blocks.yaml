@@ -116,25 +116,14 @@ AWS_S3_SETUP: |
 
   > **Note**: You'll need an AWS account with S3 access, an IAM user with read/write permissions, and your access keys (Access Key ID and Secret Access Key). For detailed S3 setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/api-services/source-connectors/s3).
 
-  ### Weekly Collection Strategy
-
-  In production, you would run the scraping scripts daily (via cron job or scheduled Lambda function) to continuously collect fresh AI content. For this demo notebook, we scrape the **last 7 days** of content in one batch to simulate a week's worth of data collection. You can adjust the `DAYS_BACK` parameter in each scraping cell to collect more or less content.
-
   **Adaptable to Other Use Cases**: This same approach can be adapted for competitor tracking, industry news monitoring, internal document aggregation, or any scenario where you need to collect and summarize content from multiple sources regularly.
-  """
-
-EXAMPLE_DOCUMENT_CONTENT: |
-  """
-  ### Example Document Content
-  
-  The following sections will scrape AI research papers and blog posts, automatically populating your S3 bucket with fresh content for processing.
   """
 
 DATA_SCRAPING_INTRO: |
   """
   ## Automated Content Scraping: Gathering AI Industry Intelligence
 
-  The first step in building a weekly AI newsletter is collecting content from multiple sources. This section demonstrates automated scraping that gathers the **last 7 days** of AI research papers and blog posts, simulating what would typically run daily in production.
+  The first step in building a weekly AI newsletter is collecting content from multiple sources. This section demonstrates automated scraping that gathers recent AI research papers and blog posts.
 
   **Data Sources:**
   1. **ArXiv** - Recent AI/ML research papers from cs.AI, cs.LG, cs.CL, cs.CV, and cs.NE categories
@@ -147,26 +136,24 @@ DATA_SCRAPING_INTRO: |
                        ↓
               Unstructured Processing → MongoDB → AI Summarization
   ```
-
-  **Note**: In production, you would schedule these scraping scripts to run daily (e.g., via cron job, AWS Lambda, or GitHub Actions) and accumulate content throughout the week. For this demo, we scrape 7 days of content in one batch to simulate a week's worth of collection.
   """
 
 ARXIV_SCRAPING_INTRO: |
   """
   ### Scraping ArXiv Research Papers
 
-  This cell scrapes recent AI/ML papers from ArXiv, filters them by category, and uploads PDFs directly to your S3 bucket. The default configuration collects papers from the **last 7 days** to simulate a week's worth of content.
+  This cell scrapes recent AI/ML papers from ArXiv, filters them by category, and uploads PDFs directly to your S3 bucket. The cell searches ArXiv for papers matching your criteria, downloads PDFs, and uploads them to S3 under `arxiv/papers/`.
 
-  The cell searches ArXiv for papers matching your criteria, downloads PDFs, and uploads them to S3 under `arxiv/papers/`. Customize the `SEARCH_QUERY`, `MAX_RESULTS`, `ARXIV_CATEGORIES`, and `DAYS_BACK` parameters below to focus on specific topics or adjust the date range.
+  **Demo Configuration**: For this demo, we've capped the results at 5 articles to keep notebook runtime under 2 minutes. You can increase `MAX_RESULTS` in the code below to collect more papers for production use. Customize the `SEARCH_QUERY`, `ARXIV_CATEGORIES`, and `DAYS_BACK` parameters to focus on specific topics or adjust the date range.
   """
 
 BLOG_SCRAPING_INTRO: |
   """
   ### Scraping AI Company Blogs with Firecrawl
 
-  This cell uses Firecrawl to scrape recent blog posts from Hugging Face, OpenAI, DeepLearning.AI, and Anthropic, extracting clean HTML content. The default configuration collects posts from the **last 7 days** and uploads them to S3 under `blog-posts/{source}/` with metadata.
+  This cell uses Firecrawl to scrape recent blog posts from AI companies, extracting clean HTML content. Firecrawl handles JavaScript-rendered content and provides clean HTML output, making it ideal for scraping modern AI company blogs.
 
-  Firecrawl handles JavaScript-rendered content and provides clean HTML output, making it ideal for scraping modern AI company blogs. Customize the `DAYS_BACK` parameter or modify the `BLOG_SOURCES` dictionary below to add/remove sources.
+  **Demo Configuration**: For this demo, we've commented out all blog sources except Hugging Face to keep notebook runtime under 2 minutes. You can uncomment the other sources in the code below (OpenAI, DeepLearning.AI, and Anthropic) to experiment with collecting data from those sources. Customize the `DAYS_BACK` parameter or modify the `BLOG_SOURCES` dictionary to add your own sources.
   """
 
 S3_SOURCE_CONNECTOR: |
@@ -176,49 +163,39 @@ S3_SOURCE_CONNECTOR: |
   Creating the connection to your S3 document repository. This connector will authenticate with your bucket, discover PDF files, and stream them to the processing pipeline.
   
   **Recursive Processing**: The connector is configured with `recursive: true` to access files within nested folder structures, ensuring comprehensive document discovery across your entire S3 bucket hierarchy.
+
+  > **Note**: For detailed S3 source connector setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/workflow/sources/s3).
   """
 
 ELASTICSEARCH_SETUP: |
   """
   ## MongoDB: Your Document Database
 
-  MongoDB serves as the destination where our processed content will be stored. This NoSQL database will store the extracted text content, metadata, and document structure from PDFs and HTML files processed through the pipeline.
+  MongoDB Atlas stores processed content from your AI papers and blog posts. The pipeline uses page-based chunking (up to 6k characters per chunk) to create structured, manageable documents for downstream summarization.
 
-  ### What You Need
+  ### Requirements
 
-  **MongoDB Atlas cluster** with connection string authentication. MongoDB Atlas is a fully managed cloud database service that provides reliability, scalability, and flexible document storage for AI-powered applications.
+  - **MongoDB Atlas cluster** (M10+ for production, M0 free tier for testing)
+  - **Network access** configured for your application IP
+  - **Database user** with read/write permissions
+  - **Connection string** in format: `mongodb+srv://<user>:<password>@<host>/...`
 
-  ### MongoDB Requirements
+  ### Document Structure
 
-  Your MongoDB setup needs:
-
-  - A MongoDB Atlas cluster (M10+ tier recommended for production, M0 free tier for testing)
-  - Network access configured to allow connections from your application
-  - Database user with read/write permissions
-  - Connection string with proper authentication credentials
-
-  ### Why MongoDB for Newsletter Pipeline
-
-  MongoDB's flexible document structure is ideal for storing diverse content types from multiple sources (ArXiv papers, blog posts, etc.). The pipeline uses page-based chunking to preserve document structure while keeping chunks at a manageable size for downstream summarization.
-
-  Each MongoDB document represents one page-level chunk (CompositeElement) containing the full text and metadata:
+  Each document represents one page-level chunk:
   ```json
   {
-    "_id": "unique_identifier",
-    "element_id": "element_uuid",
     "type": "CompositeElement",
-    "text": "Full text content from this page/chunk (up to 6k characters)",
+    "text": "Full text content from this page/chunk...",
     "metadata": {
       "filename": "arxiv_2501.12345.pdf",
-      "filetype": "application/pdf",
       "page_number": 1,
-      "languages": ["eng"],
-      "orig_elements": "eJy..."
+      "languages": ["eng"]
     }
   }
   ```
 
-  **Clean collection on every run**: The pipeline clears the collection before processing to ensure fresh data for each newsletter generation cycle.
+  The collection is cleared before each processing run to ensure fresh data for newsletter generation.
   """
 
 ES_DESTINATION_CONNECTOR: |
@@ -226,14 +203,10 @@ ES_DESTINATION_CONNECTOR: |
   ## MongoDB Destination Connector
 
   Creating the destination where processed documents will be stored. Your configured MongoDB collection will receive the extracted text content, metadata, and document structure ready for newsletter generation.
+
+  > **Note**: For detailed MongoDB destination connector setup instructions, including cluster configuration and authentication requirements, see the [Unstructured MongoDB destination connector documentation](https://docs.unstructured.io/api-reference/workflow/destinations/mongodb).
   """
 
-EXAMPLE_OUTPUT_STRUCTURE: |
-  """
-  ### Example Output Data Structure
-  
-  After processing, the pipeline creates a MongoDB collection containing page-level chunks (CompositeElements) with extracted text content and metadata from documents. Each document includes the full text from one page or chunk, source information, and processing metadata ready for downstream summarization and newsletter generation.
-  """
 
 WORKFLOW_NODES: |
   """
@@ -252,10 +225,9 @@ WORKFLOW_NODES: |
   
   **Stage 2 - Page-Based Chunking:**
   - **Strategy**: `chunk_by_page` to maintain natural page boundaries
-  - **Original Elements**: `include_orig_elements=False` for cleaner output
+  - **Original Elements**: `include_orig_elements=False` (not used in downstream workflows)
   - **Max Characters**: `max_characters=6000` for manageable chunk sizes
   - **Output**: Page-level chunks (up to 6k characters) ideal for summarization and newsletter generation
-  - **MongoDB Storage**: Structured chunks stored in MongoDB for downstream processing
   """
 
 CREATE_WORKFLOWS: |
@@ -305,6 +277,8 @@ STEP_PREPROCESSING: |
   ### Step 1: MongoDB Preprocessing
   
   First, we validate the MongoDB connection and prepare the collection for processing.
+
+  > **Note**: If you're running this in Google Colab, you'll need to whitelist your notebook's IP address in MongoDB Network Access. Run `!curl ifconfig.me` in a cell to get your IP address, then add it to the "Network Access" section of your MongoDB Atlas cluster settings.
   """
 
 STEP_CONNECTORS: |
@@ -354,42 +328,15 @@ NEWSLETTER_GENERATION_INTRO: |
   """
   ## Generating AI Newsletters from Processed Documents
   
-  Now that your documents are processed and stored in MongoDB, you can generate AI-powered newsletters! This section demonstrates how to:
+  Now that your documents are processed and stored in MongoDB, you can generate AI-powered newsletters using the autonomous Summarizer Agent below!
+  
+  The agent will:
   - Retrieve documents from MongoDB
   - Generate detailed summaries for each document
   - Create an executive brief highlighting the most important developments
+  - Handle context window limitations automatically
   
-  You can customize the prompts below to control the style, length, and focus of the generated content.
-  """
-
-DETAILED_SUMMARY_INTRO: |
-  """
-  ### Part 1: Generate Detailed Document Summaries
-  
-  This cell retrieves all processed documents from MongoDB, groups them by filename, and generates a detailed summary for each document. 
-  
-  **Customize Your Summary Prompt**: Edit the `SUMMARY_INSTRUCTIONS` variable below to control:
-  - Length (e.g., "Maximum 10 sentences")
-  - Focus (e.g., "Focus on business applications" or "Emphasize technical innovations")
-  - Tone (e.g., "Write for executives" or "Write for researchers")
-  - Style (e.g., "Be concise" or "Provide comprehensive details")
-  
-  The summaries will be printed below so you can iterate on your prompt.
-  """
-
-EXECUTIVE_BRIEF_INTRO: |
-  """
-  ### Part 2: Generate Executive Brief Newsletter
-  
-  This cell takes all the detailed summaries and synthesizes them into a concise executive brief (~700 words) highlighting the most significant developments.
-  
-  **Customize Your Executive Brief Prompt**: Edit the `EXECUTIVE_BRIEF_INSTRUCTIONS` variable below to control:
-  - Target length (e.g., "approximately 500 words" or "approximately 1000 words")
-  - Focus areas (e.g., "competitive landscape" or "emerging technologies")
-  - Target audience (e.g., "C-suite executives" or "technical founders")
-  - Structure (e.g., "3 main sections" or "bullet point format")
-  
-  The executive brief will be printed below so you can refine your prompt to get the perfect newsletter.
+  You can customize the summary and executive brief prompts in the agent execution cell to control the style, length, and focus of the generated content.
   """
 
 CONCLUSION: |
@@ -417,23 +364,7 @@ INDEX_PREPARATION: |
   """
   ## MongoDB Configuration and Collection Setup
 
-  Before processing documents, we validate the MongoDB connection and prepare the collection for fresh data processing.
-  
-  **Configuration Validation:**
-  - Verifies MongoDB connection string format and connectivity
-  - Confirms database and collection name settings
-  - Validates environment variable completeness
-  
-  **Collection Management:**
-  - Connects to the specified database (creates automatically if needed)
-  - Creates the collection if it doesn't exist
-  - Clears existing documents for fresh processing
-  - Ensures proper document storage capabilities
-  
-  **Environment Variables Required:**
-  - `MONGODB_URI`: Your MongoDB connection string (mongodb:// or mongodb+srv://)
-  - `MONGODB_DATABASE`: Target database name
-  - `MONGODB_COLLECTION`: Target collection name
-  
-  This preprocessing step ensures your MongoDB collection is properly configured and ready to receive processed documents from the pipeline.
+  This cell validates your MongoDB connection and prepares the collection for processing. It confirms environment variables (`MONGODB_URI`, `MONGODB_DATABASE`, `MONGODB_COLLECTION`), creates the database and collection if needed, and clears any existing documents for a fresh run.
+
+  > **Note**: If you're running this in Google Colab, you'll need to whitelist your notebook's IP address in MongoDB Network Access. Run `!curl ifconfig.me` in a cell to get your IP address, then add it to the "Network Access" section of your MongoDB Atlas cluster settings.
   """

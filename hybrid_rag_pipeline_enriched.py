@@ -245,6 +245,7 @@ if missing_vars:
 print("✅ Configuration loaded successfully")
 
 # %% [markdown]
+# %% [markdown]
 # ## AWS S3: Your Content Collection Repository
 # 
 # Now that we have our environment configured, let's set up S3 as the central repository for collected AI content. The scraping pipeline will deposit PDFs (ArXiv papers) and HTML files (blog posts) into your S3 bucket, where they'll be ready for processing by the Unstructured API.
@@ -257,21 +258,12 @@ print("✅ Configuration loaded successfully")
 # 
 # > **Note**: You'll need an AWS account with S3 access, an IAM user with read/write permissions, and your access keys (Access Key ID and Secret Access Key). For detailed S3 setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/api-services/source-connectors/s3).
 # 
-# ### Weekly Collection Strategy
-# 
-# In production, you would run the scraping scripts daily (via cron job or scheduled Lambda function) to continuously collect fresh AI content. For this demo notebook, we scrape the **last 7 days** of content in one batch to simulate a week's worth of data collection. You can adjust the `DAYS_BACK` parameter in each scraping cell to collect more or less content.
-# 
 # **Adaptable to Other Use Cases**: This same approach can be adapted for competitor tracking, industry news monitoring, internal document aggregation, or any scenario where you need to collect and summarize content from multiple sources regularly.
-
-# %% [markdown]
-# ### Example Document Content
-# 
-# The following sections will scrape AI research papers and blog posts, automatically populating your S3 bucket with fresh content for processing.
 
 # %% [markdown]
 # ## Automated Content Scraping: Gathering AI Industry Intelligence
 # 
-# The first step in building a weekly AI newsletter is collecting content from multiple sources. This section demonstrates automated scraping that gathers the **last 7 days** of AI research papers and blog posts, simulating what would typically run daily in production.
+# The first step in building a weekly AI newsletter is collecting content from multiple sources. This section demonstrates automated scraping that gathers recent AI research papers and blog posts.
 # 
 # **Data Sources:**
 # 1. **ArXiv** - Recent AI/ML research papers from cs.AI, cs.LG, cs.CL, cs.CV, and cs.NE categories
@@ -284,15 +276,13 @@ print("✅ Configuration loaded successfully")
 #                      ↓
 #             Unstructured Processing → MongoDB → AI Summarization
 # ```
-# 
-# **Note**: In production, you would schedule these scraping scripts to run daily (e.g., via cron job, AWS Lambda, or GitHub Actions) and accumulate content throughout the week. For this demo, we scrape 7 days of content in one batch to simulate a week's worth of collection.
 
 # %% [markdown]
 # ### Scraping ArXiv Research Papers
 # 
-# This cell scrapes recent AI/ML papers from ArXiv, filters them by category, and uploads PDFs directly to your S3 bucket. The default configuration collects papers from the **last 7 days** to simulate a week's worth of content.
+# This cell scrapes recent AI/ML papers from ArXiv, filters them by category, and uploads PDFs directly to your S3 bucket. The cell searches ArXiv for papers matching your criteria, downloads PDFs, and uploads them to S3 under `arxiv/papers/`.
 # 
-# The cell searches ArXiv for papers matching your criteria, downloads PDFs, and uploads them to S3 under `arxiv/papers/`. Customize the `SEARCH_QUERY`, `MAX_RESULTS`, `ARXIV_CATEGORIES`, and `DAYS_BACK` parameters below to focus on specific topics or adjust the date range.
+# **Demo Configuration**: For this demo, we've capped the results at 5 articles to keep notebook runtime under 2 minutes. You can increase `MAX_RESULTS` in the code below to collect more papers for production use. Customize the `SEARCH_QUERY`, `ARXIV_CATEGORIES`, and `DAYS_BACK` parameters to focus on specific topics or adjust the date range.
 
 # %%
 # ============================================================
@@ -301,7 +291,7 @@ print("✅ Configuration loaded successfully")
 
 # Search configuration
 SEARCH_QUERY = "artificial intelligence OR machine learning"
-MAX_RESULTS = 10  # Number of papers to retrieve
+MAX_RESULTS = 5  # Number of papers to retrieve (capped for demo - increase for production)
 DAYS_BACK = 7  # How many days back to search
 ARXIV_CATEGORIES = ["cs.AI", "cs.LG", "cs.CL", "cs.CV", "cs.NE"]  # AI/ML categories
 
@@ -390,7 +380,6 @@ for paper in results:
             }
         )
         
-        print(f"   ✅ Uploaded to s3://{S3_SOURCE_BUCKET}/{s3_key}")
         scraped_count += 1
         
     except Exception as e:
@@ -409,9 +398,9 @@ print(f"   📁 S3 Prefix: arxiv/papers/")
 # %% [markdown]
 # ### Scraping AI Company Blogs with Firecrawl
 # 
-# This cell uses Firecrawl to scrape recent blog posts from Hugging Face, OpenAI, DeepLearning.AI, and Anthropic, extracting clean HTML content. The default configuration collects posts from the **last 7 days** and uploads them to S3 under `blog-posts/{source}/` with metadata.
+# This cell uses Firecrawl to scrape recent blog posts from AI companies, extracting clean HTML content. Firecrawl handles JavaScript-rendered content and provides clean HTML output, making it ideal for scraping modern AI company blogs.
 # 
-# Firecrawl handles JavaScript-rendered content and provides clean HTML output, making it ideal for scraping modern AI company blogs. Customize the `DAYS_BACK` parameter or modify the `BLOG_SOURCES` dictionary below to add/remove sources.
+# **Demo Configuration**: For this demo, we've commented out all blog sources except Hugging Face to keep notebook runtime under 2 minutes. You can uncomment the other sources in the code below (OpenAI, DeepLearning.AI, and Anthropic) to experiment with collecting data from those sources. Customize the `DAYS_BACK` parameter or modify the `BLOG_SOURCES` dictionary to add your own sources.
 
 # %%
 # ============================================================
@@ -428,21 +417,21 @@ BLOG_SOURCES = {
         "directory_url": "https://huggingface.co/blog",
         "icon": "🤗"
     },
-    "openai": {
-        "name": "OpenAI",
-        "directory_url": "https://openai.com/news/",
-        "icon": "🚀"
-    },
-    "deeplearning": {
-        "name": "DeepLearning.AI",
-        "directory_url": "https://www.deeplearning.ai/the-batch/",
-        "icon": "📚"
-    },
-    "anthropic": {
-        "name": "Anthropic",
-        "directory_url": "https://www.anthropic.com/research",
-        "icon": "🔬"
-    }
+    # "openai": {
+    #     "name": "OpenAI",
+    #     "directory_url": "https://openai.com/news/",
+    #     "icon": "🚀"
+    # },
+    # "deeplearning": {
+    #     "name": "DeepLearning.AI",
+    #     "directory_url": "https://www.deeplearning.ai/the-batch/",
+    #     "icon": "📚"
+    # },
+    # "anthropic": {
+    #     "name": "Anthropic",
+    #     "directory_url": "https://www.anthropic.com/research",
+    #     "icon": "🔬"
+    # }
 }
 
 # ============================================================
@@ -463,10 +452,10 @@ def convert_document_to_dict(doc):
     """Convert Firecrawl Document object to dictionary format."""
     if isinstance(doc, dict):
         return doc
-    
+        
     # Handle Document object from newer firecrawl-py versions
     result_dict = {}
-    
+        
     # Get attributes from the Document object
     if hasattr(doc, 'markdown'):
         result_dict['markdown'] = doc.markdown
@@ -487,7 +476,7 @@ def convert_document_to_dict(doc):
             result_dict['metadata'] = {}
     if hasattr(doc, 'extract'):
         result_dict['json'] = doc.extract
-        
+            
     return result_dict
 
 # Filter blog links to exclude non-blog content
@@ -498,33 +487,33 @@ def filter_blog_links(links, source_key, directory_url):
         'https://huggingface.co/blog/community',
         'https://anthropic.com/press-kit',
     ]
-    
+        
     # Extract domain from directory URL
     directory_domain = urlparse(directory_url).netloc
-    
+        
     blog_links = []
-    
+        
     for link in links:
         if not isinstance(link, str):
             continue
-        
+            
         # Skip non-HTTP protocols
         if not link.startswith('http'):
             continue
-        
+            
         # Skip image files
         if any(link.lower().endswith(ext) for ext in ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp']):
             continue
-        
+            
         # Skip CDN and avatar URLs
         if 'cdn-avatars' in link or '/assets/' in link:
             continue
-        
+            
         # Only include links from the same domain
         link_domain = urlparse(link).netloc
         if link_domain != directory_domain:
             continue
-        
+            
         # Source-specific filtering
         if source_key == 'huggingface':
             # Must have /blog/ and content after it (not just directory or community)
@@ -534,18 +523,18 @@ def filter_blog_links(links, source_key, directory_url):
                     # Exclude community page
                     if link not in EXCLUDED_URLS:
                         blog_links.append(link)
-                        
+                            
         elif source_key == 'deeplearning':
             # Must have /the-batch/ but NOT /tag/ (tag pages are navigation)
             if '/the-batch/' in link and '/tag/' not in link:
                 blog_links.append(link)
-                
+                    
         elif source_key == 'anthropic':
             # Include both /news/ and /research/ posts
             if '/news/' in link or '/research/' in link:
                 if link not in EXCLUDED_URLS:
                     blog_links.append(link)
-                    
+                        
         elif source_key == 'openai':
             # OpenAI uses /index/ for actual articles
             if '/index/' in link:
@@ -554,7 +543,7 @@ def filter_blog_links(links, source_key, directory_url):
                 is_category = any(link.endswith(cat) for cat in category_pages)
                 if not is_category:
                     blog_links.append(link)
-    
+        
     # Remove duplicates and sort
     return sorted(list(set(blog_links)))
 
@@ -577,11 +566,11 @@ for source_key, source_info in BLOG_SOURCES.items():
     icon = source_info["icon"]
     name = source_info["name"]
     directory_url = source_info["directory_url"]
-    
+        
     print(f"\n{icon} {name}")
     print(f"   {'─'*50}")
     print(f"   📍 {directory_url}")
-    
+        
     try:
         # Scrape directory page with link extraction
         print(f"   🔄 Scraping directory...")
@@ -590,23 +579,23 @@ for source_key, source_info in BLOG_SOURCES.items():
             formats=["markdown", "html", "links"],
             only_main_content=True
         )
-        
+            
         # Convert Document to dict
         directory_result = convert_document_to_dict(directory_result_raw)
-        
+            
         if not directory_result:
             print(f"   ❌ Failed to scrape directory")
             continue
-        
+            
         # Extract and filter blog links
         all_links = directory_result.get('links', [])
         blog_links = filter_blog_links(all_links, source_key, directory_url)
-        
+            
         print(f"   ✅ Found {len(blog_links)} blog post links")
-        
+            
         # Limit to 10 posts per source for demo
         post_urls = blog_links[:10]
-        
+            
         # Scrape individual posts
         scraped_count = 0
         for post_url in post_urls:
@@ -614,30 +603,30 @@ for source_key, source_info in BLOG_SOURCES.items():
                 # Add delay to be respectful
                 import time
                 time.sleep(1)
-                
+                    
                 print(f"   📥 Scraping: {post_url[:60]}...")
-                
+                    
                 # Scrape post with HTML format
                 post_result_raw = firecrawl_client.scrape(
                     url=post_url,
                     formats=["html"],
                     only_main_content=True
                 )
-                
+                    
                 # Convert Document to dict
                 post_result = convert_document_to_dict(post_result_raw)
-                
+                    
                 if not post_result or not post_result.get('html'):
                     print(f"      ⚠️  No HTML returned")
                     continue
-                
+                    
                 html_content = post_result['html']
-                
+                    
                 # Generate S3 key
                 url_path = urlparse(post_url).path.strip('/').replace('/', '_')
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 s3_key = f"blog-posts/{source_key}/{url_path}_{timestamp}.html"
-                
+                    
                 # Upload to S3
                 s3.put_object(
                     Bucket=S3_SOURCE_BUCKET,
@@ -651,15 +640,14 @@ for source_key, source_info in BLOG_SOURCES.items():
                     }
                 )
                 
-                print(f"      ✅ Uploaded to S3")
                 scraped_count += 1
                 total_scraped += 1
-                
+                    
             except Exception as e:
                 print(f"      ❌ Error: {str(e)[:100]}")
-        
+            
         print(f"   📊 Scraped {scraped_count} posts from {name}")
-        
+            
     except Exception as e:
         print(f"   ❌ Error scraping {name}: {str(e)[:100]}")
 
@@ -670,7 +658,8 @@ print(f"{'='*60}")
 print(f"   📥 Total posts scraped: {total_scraped}")
 print(f"   📦 S3 Bucket: {S3_SOURCE_BUCKET}")
 print(f"   📁 S3 Prefix: blog-posts/")
-print(f"\n💡 Note: Posts are now ready for Unstructured processing!") 
+print(f"\n💡 Note: Posts are now ready for Unstructured processing!")
+
 
 # %% [markdown]
 # ## S3 Source Connector
@@ -678,6 +667,8 @@ print(f"\n💡 Note: Posts are now ready for Unstructured processing!")
 # Creating the connection to your S3 document repository. This connector will authenticate with your bucket, discover PDF files, and stream them to the processing pipeline.
 # 
 # **Recursive Processing**: The connector is configured with `recursive: true` to access files within nested folder structures, ensuring comprehensive document discovery across your entire S3 bucket hierarchy.
+# 
+# > **Note**: For detailed S3 source connector setup instructions, see the [Unstructured S3 source connector documentation](https://docs.unstructured.io/api-reference/workflow/sources/s3).
 
 # %%
 def create_s3_source_connector():
@@ -733,71 +724,38 @@ else:
 # %% [markdown]
 # ## MongoDB: Your Document Database
 # 
-# MongoDB serves as the destination where our processed content will be stored. This NoSQL database will store the extracted text content, metadata, and document structure from PDFs and HTML files processed through the pipeline.
+# MongoDB Atlas stores processed content from your AI papers and blog posts. The pipeline uses page-based chunking (up to 6k characters per chunk) to create structured, manageable documents for downstream summarization.
 # 
-# ### What You Need
+# ### Requirements
 # 
-# **MongoDB Atlas cluster** with connection string authentication. MongoDB Atlas is a fully managed cloud database service that provides reliability, scalability, and flexible document storage for AI-powered applications.
+# - **MongoDB Atlas cluster** (M10+ for production, M0 free tier for testing)
+# - **Network access** configured for your application IP
+# - **Database user** with read/write permissions
+# - **Connection string** in format: `mongodb+srv://<user>:<password>@<host>/...`
 # 
-# ### MongoDB Requirements
+# ### Document Structure
 # 
-# Your MongoDB setup needs:
-# 
-# - A MongoDB Atlas cluster (M10+ tier recommended for production, M0 free tier for testing)
-# - Network access configured to allow connections from your application
-# - Database user with read/write permissions
-# - Connection string with proper authentication credentials
-# 
-# ### Why MongoDB for Newsletter Pipeline
-# 
-# MongoDB's flexible document structure is ideal for storing diverse content types from multiple sources (ArXiv papers, blog posts, etc.). The pipeline uses page-based chunking to preserve document structure while keeping chunks at a manageable size for downstream summarization.
-# 
-# Each MongoDB document represents one page-level chunk (CompositeElement) containing the full text and metadata:
+# Each document represents one page-level chunk:
 # ```json
 # {
-#   "_id": "unique_identifier",
-#   "element_id": "element_uuid",
 #   "type": "CompositeElement",
-#   "text": "Full text content from this page/chunk (up to 6k characters)",
+#   "text": "Full text content from this page/chunk...",
 #   "metadata": {
 #     "filename": "arxiv_2501.12345.pdf",
-#     "filetype": "application/pdf",
 #     "page_number": 1,
-#     "languages": ["eng"],
-#     "orig_elements": "eJy..."
+#     "languages": ["eng"]
 #   }
 # }
 # ```
 # 
-# **Clean collection on every run**: The pipeline clears the collection before processing to ensure fresh data for each newsletter generation cycle.
-
-# %% [markdown]
-# ### Example Output Data Structure
-# 
-# After processing, the pipeline creates a MongoDB collection containing page-level chunks (CompositeElements) with extracted text content and metadata from documents. Each document includes the full text from one page or chunk, source information, and processing metadata ready for downstream summarization and newsletter generation.
+# The collection is cleared before each processing run to ensure fresh data for newsletter generation.
 
 # %% [markdown]
 # ## MongoDB Configuration and Collection Setup
 # 
-# Before processing documents, we validate the MongoDB connection and prepare the collection for fresh data processing.
+# This cell validates your MongoDB connection and prepares the collection for processing. It confirms environment variables (`MONGODB_URI`, `MONGODB_DATABASE`, `MONGODB_COLLECTION`), creates the database and collection if needed, and clears any existing documents for a fresh run.
 # 
-# **Configuration Validation:**
-# - Verifies MongoDB connection string format and connectivity
-# - Confirms database and collection name settings
-# - Validates environment variable completeness
-# 
-# **Collection Management:**
-# - Connects to the specified database (creates automatically if needed)
-# - Creates the collection if it doesn't exist
-# - Clears existing documents for fresh processing
-# - Ensures proper document storage capabilities
-# 
-# **Environment Variables Required:**
-# - `MONGODB_URI`: Your MongoDB connection string (mongodb:// or mongodb+srv://)
-# - `MONGODB_DATABASE`: Target database name
-# - `MONGODB_COLLECTION`: Target collection name
-# 
-# This preprocessing step ensures your MongoDB collection is properly configured and ready to receive processed documents from the pipeline.
+# > **Note**: If you're running this in Google Colab, you'll need to whitelist your notebook's IP address in MongoDB Network Access. Run `!curl ifconfig.me` in a cell to get your IP address, then add it to the "Network Access" section of your MongoDB Atlas cluster settings.
 
 # %%
 def verify_collection_exists():
@@ -930,6 +888,8 @@ def run_mongodb_preprocessing():
 # ## MongoDB Destination Connector
 # 
 # Creating the destination where processed documents will be stored. Your configured MongoDB collection will receive the extracted text content, metadata, and document structure ready for newsletter generation.
+# 
+# > **Note**: For detailed MongoDB destination connector setup instructions, including cluster configuration and authentication requirements, see the [Unstructured MongoDB destination connector documentation](https://docs.unstructured.io/api-reference/workflow/destinations/mongodb).
 
 # %%
 def create_mongodb_destination_connector():
@@ -999,10 +959,9 @@ test_mongodb_destination_connector(destination_id)
 # 
 # **Stage 2 - Page-Based Chunking:**
 # - **Strategy**: `chunk_by_page` to maintain natural page boundaries
-# - **Original Elements**: `include_orig_elements=False` for cleaner output
+# - **Original Elements**: `include_orig_elements=False` (not used in downstream workflows)
 # - **Max Characters**: `max_characters=6000` for manageable chunk sizes
 # - **Output**: Page-level chunks (up to 6k characters) ideal for summarization and newsletter generation
-# - **MongoDB Storage**: Structured chunks stored in MongoDB for downstream processing
 
 # %% [markdown]
 # ## Creating Your Document Processing Workflow
@@ -1218,6 +1177,8 @@ def verify_pipeline_results(job_id=None):
 # ### Step 1: MongoDB Preprocessing
 # 
 # First, we validate the MongoDB connection and prepare the collection for processing.
+# 
+# > **Note**: If you're running this in Google Colab, you'll need to whitelist your notebook's IP address in MongoDB Network Access. Run `!curl ifconfig.me` in a cell to get your IP address, then add it to the "Network Access" section of your MongoDB Atlas cluster settings.
 
 # %%
 # Step 1: MongoDB preprocessing
@@ -1230,7 +1191,8 @@ preprocessing_success = run_mongodb_preprocessing()
 if preprocessing_success:
     print("✅ MongoDB preprocessing completed successfully")
 else:
-    print("❌ Failed to complete MongoDB preprocessing") 
+    print("❌ Failed to complete MongoDB preprocessing")
+
 
 # %% [markdown]
 # ### Step 2-3: Create Data Connectors
@@ -1248,16 +1210,17 @@ if s3_source_id:
     # Step 3: Create MongoDB destination connector
     print("\n🎯 Step 3: Creating MongoDB destination connector")
     print("-" * 50)
-    
+        
     destination_id = create_mongodb_destination_connector()
-    
+        
     if destination_id:
         print("✅ Connectors created successfully")
     else:
         print("❌ Failed to create MongoDB destination connector")
 else:
     print("❌ Failed to create S3 source connector")
-    destination_id = None 
+    destination_id = None
+
 
 # %% [markdown]
 # ### Step 4: Create Processing Workflow
@@ -1330,7 +1293,8 @@ if s3_source_id and destination_id:
         workflow_id = None
 else:
     print("⚠️ Skipping workflow creation - connectors not available")
-    workflow_id = None 
+    workflow_id = None
+
 
 # %% [markdown]
 # ### Step 5: Execute Workflow
@@ -1349,16 +1313,17 @@ if workflow_id:
             response = client.workflows.run_workflow(
                 request={"workflow_id": workflow_id}
             )
-        
+            
         job_id = response.job_information.id
         print(f"✅ Started S3 Document Processing job: {job_id}")
-        
+            
     except Exception as e:
         print(f"❌ Error running S3 Document Processing workflow: {e}")
         job_id = None
 else:
     print("⚠️ Skipping workflow execution - workflow not created")
-    job_id = None 
+    job_id = None
+
 
 # %% [markdown]
 # ### Step 6: Pipeline Summary
@@ -1407,38 +1372,969 @@ except NameError:
     verify_pipeline_results()
 except Exception as e:
     print(f"⚠️  Error accessing job_id: {e} - running verification without job polling")
-    verify_pipeline_results() 
+    verify_pipeline_results()
+
+
+# %% [markdown]
+# ---
+# 
+# ## 🤖 Orchestrator Agent: Autonomous Pipeline Management
+# 
+# Now that you've seen how to run this process manually, let's wrap these pipeline steps in an agentic system that can orchestrate the entire workflow autonomously.
+# 
+# **Orchestrator Agent** - Manages the complete pipeline from S3 → MongoDB:
+# - Checks S3 for documents
+# - Gets initial MongoDB count
+# - **Creates workflow** (connectors + processing nodes)
+# - Triggers the workflow
+# - Waits for completion
+# - Verifies MongoDB (with before/after comparison)
+# - Cleans up S3
+# 
+# The agent uses self-contained tools that directly call the Unstructured API, demonstrating how to build fully autonomous document processing systems.
+
+# %% [markdown]
+# ### Orchestrator Agent Setup
+# 
+# The Orchestrator Agent uses LangChain to autonomously manage the document processing pipeline.
+
+# %%
+"""
+ORCHESTRATOR AGENT
+Autonomous pipeline management with self-contained tools
+"""
+
+from langchain.tools import Tool
+from langchain.agents import AgentExecutor, create_openai_functions_agent
+from langchain_openai import ChatOpenAI
+from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
+
+# Unstructured SDK imports (needed for workflow creation)
+from unstructured_client import UnstructuredClient
+from unstructured_client.models.operations import (
+    CreateSourceRequest,
+    CreateDestinationRequest,
+    CreateWorkflowRequest
+)
+from unstructured_client.models.shared import (
+    CreateSourceConnector,
+    CreateDestinationConnector,
+    WorkflowNode,
+    WorkflowType,
+    CreateWorkflow
+)
+import time
+
+# ============================================================
+# Self-Contained Tool Functions
+# ============================================================
+
+def check_s3_documents(bucket_name: str) -> dict:
+    """List and count documents in S3 bucket."""
+    try:
+        s3 = boto3.client(
+            's3',
+            aws_access_key_id=AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+            region_name=AWS_REGION
+        )
+        
+        response = s3.list_objects_v2(Bucket=bucket_name)
+        
+        if 'Contents' not in response:
+            return {
+                "status": "empty",
+                "total_files": 0,
+                "message": f"Bucket {bucket_name} is empty"
+            }
+        
+        files = response['Contents']
+        total_files = len(files)
+        
+        # Count by type
+        pdf_count = sum(1 for f in files if f['Key'].endswith('.pdf'))
+        html_count = sum(1 for f in files if f['Key'].endswith('.html'))
+        
+        return {
+            "status": "success",
+            "total_files": total_files,
+            "pdf_files": pdf_count,
+            "html_files": html_count,
+            "message": f"Found {total_files} files in S3 ({pdf_count} PDFs, {html_count} HTML)"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error checking S3: {str(e)}"
+        }
+
+def get_mongodb_count_tool(_: str = "") -> dict:
+    """Get current document count in MongoDB."""
+    try:
+        from pymongo import MongoClient
+        
+        client = MongoClient(MONGODB_URI)
+        db = client[MONGODB_DATABASE]
+        collection = db[MONGODB_COLLECTION]
+        
+        doc_count = collection.count_documents({})
+        composite_count = collection.count_documents({"type": "CompositeElement"})
+        
+        return {
+            "status": "success",
+            "total_documents": doc_count,
+            "composite_elements": composite_count,
+            "message": f"Current MongoDB count: {doc_count} total documents ({composite_count} CompositeElements)"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error counting MongoDB documents: {str(e)}"
+        }
+
+def create_workflow_tool(bucket_name: str) -> dict:
+    """Create complete workflow: connectors + workflow. Returns workflow_id."""
+    try:
+        print("⚙️  Creating S3 source connector...")
+        
+        # Create S3 source connector (EXACT COPY from manual code)
+        value = bucket_name.strip()
+        if value.startswith("s3://"):
+            s3_style = value if value.endswith("/") else value + "/"
+        elif value.startswith("http://") or value.startswith("https://"):
+            from urllib.parse import urlparse
+            parsed = urlparse(value)
+            host = parsed.netloc
+            path = parsed.path or "/"
+            bucket = host.split(".s3.")[0]
+            s3_style = f"s3://{bucket}{path if path.endswith('/') else path + '/'}"
+        else:
+            s3_style = f"s3://{value if value.endswith('/') else value + '/'}"
+        
+        with UnstructuredClient(api_key_auth=UNSTRUCTURED_API_KEY) as client:
+            response = client.sources.create_source(
+                request=CreateSourceRequest(
+                    create_source_connector=CreateSourceConnector(
+                        name="<name>",
+                        type="s3",
+                        config={
+                            "remote_url": s3_style,
+                            "recursive": True, 
+                            "key": AWS_ACCESS_KEY_ID,
+                            "secret": AWS_SECRET_ACCESS_KEY,
+                        }
+                    )
+                )
+            )
+        
+        s3_source_id = response.source_connector_information.id
+        print(f"✅ S3 connector created: {s3_source_id}")
+        
+        print("⚙️  Creating MongoDB destination connector...")
+        
+        # Create MongoDB destination connector (EXACT COPY from manual code)
+        with UnstructuredClient(api_key_auth=UNSTRUCTURED_API_KEY) as client:
+            response = client.destinations.create_destination(
+                request=CreateDestinationRequest(
+                    create_destination_connector=CreateDestinationConnector(
+                        name=f"mongodb_newsletter_pipeline_destination_{int(time.time())}",
+                        type="mongodb",
+                        config={
+                            "uri": MONGODB_URI,
+                            "database": MONGODB_DATABASE,
+                            "collection": MONGODB_COLLECTION,
+                            "batch_size": 20,
+                            "flatten_metadata": False
+                        }
+                    )
+                )
+            )
+
+        destination_id = response.destination_connector_information.id
+        print(f"✅ MongoDB connector created: {destination_id}")
+        
+        print("⚙️  Creating workflow with hi_res partitioning...")
+        
+        # Create workflow with nodes (EXACT COPY from manual code)
+        partitioner_node = WorkflowNode(
+            name="Partitioner",
+            subtype="unstructured_api",
+            type="partition",
+            settings={
+                "strategy": "hi_res",
+                "include_page_breaks": True,
+                "pdf_infer_table_structure": True,
+                "exclude_elements": [
+                    "Address",
+                    "PageBreak",
+                    "Formula",
+                    "EmailAddress",
+                    "PageNumber",
+                    "Image"
+                ]
+            }
+        )
+
+        chunker_node = WorkflowNode(
+            name="Chunker",
+            subtype="chunk_by_page",
+            type="chunk",
+            settings={
+                "include_orig_elements": False,
+                "max_characters": 6000
+            }
+        )
+
+        with UnstructuredClient(api_key_auth=UNSTRUCTURED_API_KEY) as client:
+            s3_workflow = CreateWorkflow(
+                name=f"S3-Document-Processing-Workflow_{int(time.time())}",
+                source_id=s3_source_id,
+                destination_id=destination_id,
+                workflow_type=WorkflowType.CUSTOM,
+                workflow_nodes=[
+                    partitioner_node,
+                    chunker_node
+                ]
+            )
+
+            s3_response = client.workflows.create_workflow(
+                request=CreateWorkflowRequest(
+                    create_workflow=s3_workflow
+                )
+            )
+
+        workflow_id = s3_response.workflow_information.id
+        print(f"✅ Workflow created: {workflow_id}")
+        
+        return {
+            "status": "success",
+            "workflow_id": workflow_id,
+            "s3_source_id": s3_source_id,
+            "destination_id": destination_id,
+            "message": f"Workflow created successfully. ID: {workflow_id}"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error creating workflow: {str(e)}"
+        }
+
+def trigger_workflow_tool(workflow_id: str) -> dict:
+    """Trigger Unstructured API workflow (self-contained)."""
+    try:
+        # Direct Unstructured API call (not using external function)
+        with UnstructuredClient(api_key_auth=UNSTRUCTURED_API_KEY) as client:
+            response = client.workflows.run_workflow(
+                request={"workflow_id": workflow_id}
+            )
+        
+        job_id = response.job_information.id
+        
+        return {
+            "status": "success",
+            "job_id": job_id,
+            "message": f"Workflow triggered successfully. Job ID: {job_id}"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error triggering workflow: {str(e)}"
+        }
+
+def wait_for_completion_tool(job_id: str) -> dict:
+    """Wait for workflow job to complete (self-contained polling)."""
+    try:
+        print(f"⏳ Monitoring job status: {job_id}")
+        
+        # Poll until completion (self-contained logic)
+        while True:
+            with UnstructuredClient(api_key_auth=UNSTRUCTURED_API_KEY) as client:
+                response = client.jobs.get_job(
+                    request={"job_id": job_id}
+                )
+            
+            job_info = response.job_information
+            status = job_info.status
+            
+            if status in ["SCHEDULED", "IN_PROGRESS"]:
+                print(f"⏳ Job status: {status}")
+                time.sleep(30)  # Wait 30 seconds
+            elif status == "COMPLETED":
+                print(f"✅ Job completed successfully!")
+                return {
+                    "status": "success",
+                    "job_status": "COMPLETED",
+                    "message": "Job completed successfully"
+                }
+            elif status == "FAILED":
+                return {
+                    "status": "failed",
+                    "job_status": "FAILED",
+                    "message": "Job failed"
+                }
+            else:
+                return {
+                    "status": "unknown",
+                    "job_status": str(status),
+                    "message": f"Job finished with unknown status: {status}"
+                }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error waiting for job: {str(e)}"
+        }
+
+def verify_mongodb_tool(_: str = "") -> dict:
+    """Verify processed documents in MongoDB."""
+    try:
+        from pymongo import MongoClient
+        
+        client = MongoClient(MONGODB_URI)
+        db = client[MONGODB_DATABASE]
+        collection = db[MONGODB_COLLECTION]
+        
+        doc_count = collection.count_documents({})
+        composite_count = collection.count_documents({"type": "CompositeElement"})
+        
+        return {
+            "status": "success",
+            "total_documents": doc_count,
+            "composite_elements": composite_count,
+            "message": f"MongoDB verified: {doc_count} total documents ({composite_count} CompositeElements)"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error verifying MongoDB: {str(e)}"
+        }
+
+def clear_s3_bucket(bucket_name: str) -> dict:
+    """Delete all objects from S3 bucket."""
+    try:
+        s3 = boto3.client(
+            's3',
+            aws_access_key_id=AWS_ACCESS_KEY_ID,
+            aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+            region_name=AWS_REGION
+        )
+        
+        # List all objects
+        response = s3.list_objects_v2(Bucket=bucket_name)
+        
+        if 'Contents' not in response:
+            return {
+                "status": "success",
+                "files_deleted": 0,
+                "message": f"Bucket {bucket_name} was already empty"
+            }
+        
+        # Delete all objects
+        objects_to_delete = [{'Key': obj['Key']} for obj in response['Contents']]
+        
+        if objects_to_delete:
+            s3.delete_objects(
+                Bucket=bucket_name,
+                Delete={'Objects': objects_to_delete}
+            )
+        
+        return {
+            "status": "success",
+            "files_deleted": len(objects_to_delete),
+            "message": f"Deleted {len(objects_to_delete)} files from S3"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error clearing S3: {str(e)}"
+        }
+
+# ============================================================
+# Create LangChain Tools
+# ============================================================
+
+orchestrator_tools = [
+    Tool(
+        name="check_s3_documents",
+        func=check_s3_documents,
+        description="Check S3 bucket for documents. Input: bucket_name (string). Returns count of files by type (PDF/HTML)."
+    ),
+    Tool(
+        name="get_mongodb_count",
+        func=get_mongodb_count_tool,
+        description="Get current document count in MongoDB. No input needed. Returns document counts."
+    ),
+    Tool(
+        name="create_workflow",
+        func=create_workflow_tool,
+        description="Create workflow with connectors. Input: bucket_name (string). Returns workflow_id to use for triggering."
+    ),
+    Tool(
+        name="trigger_workflow",
+        func=trigger_workflow_tool,
+        description="Start the document processing workflow. Input: workflow_id (string). Returns job_id for monitoring."
+    ),
+    Tool(
+        name="wait_for_completion",
+        func=wait_for_completion_tool,
+        description="Wait for workflow job to complete. Input: job_id (string). Polls every 30 seconds until done."
+    ),
+    Tool(
+        name="verify_mongodb",
+        func=verify_mongodb_tool,
+        description="Verify processed documents are in MongoDB. No input needed. Returns document counts."
+    ),
+    Tool(
+        name="clear_s3",
+        func=clear_s3_bucket,
+        description="Delete all files from S3 bucket after successful processing. Input: bucket_name (string)."
+    ),
+]
+
+# ============================================================
+# Create Orchestrator Agent
+# ============================================================
+
+orchestrator_prompt = ChatPromptTemplate.from_messages([
+    ("system", """You are an autonomous pipeline orchestrator. You MUST EXECUTE the tools, not just describe them.
+
+EXECUTE these steps by CALLING the tools:
+
+1. CALL get_mongodb_count to get the initial count
+2. CALL check_s3_documents with the bucket name to see what files exist
+3. If files exist, CALL create_workflow with the bucket name to create the workflow
+4. CALL trigger_workflow with the workflow_id from step 3
+5. CALL wait_for_completion with the job_id from step 4
+6. CALL get_mongodb_count again to get the final count
+7. CALL verify_mongodb to double-check the data
+8. CALL clear_s3 with the bucket name to clean up
+
+After each tool call, examine the result and proceed to the next step.
+Report the before/after MongoDB counts at the end.
+
+DO NOT write pseudocode. DO NOT describe what you would do. ACTUALLY CALL THE TOOLS.
+
+S3 bucket: {s3_bucket}
+"""),
+    ("user", "{input}"),
+    MessagesPlaceholder(variable_name="agent_scratchpad")
+])
+
+llm = ChatOpenAI(model="gpt-4", temperature=0, openai_api_key=OPENAI_API_KEY)
+
+orchestrator_agent = create_openai_functions_agent(llm, orchestrator_tools, orchestrator_prompt)
+orchestrator_executor = AgentExecutor(
+    agent=orchestrator_agent,
+    tools=orchestrator_tools,
+    verbose=True,
+    max_iterations=10,
+    handle_parsing_errors=True
+)
+
+print("✅ Orchestrator Agent ready!")
+print(f"📋 Available tools: {', '.join([t.name for t in orchestrator_tools])}")
+
+# %% [markdown]
+# ### Execute Orchestrator Agent
+# 
+# Run the agent and watch it autonomously orchestrate the entire pipeline.
+#
+# > **Note**: If you're running this in Google Colab, you'll need to whitelist your notebook's IP address in MongoDB Network Access. Run `!curl ifconfig.me` in a cell to get your IP address, then add it to the "Network Access" section of your MongoDB Atlas cluster settings.
+
+# %%
+print("🤖 Starting Orchestrator Agent")
+print("=" * 60)
+print(f"📋 Task: Process documents from S3 → MongoDB")
+print(f"📁 S3 Bucket: {S3_SOURCE_BUCKET}")
+print("=" * 60)
+
+orchestrator_response = orchestrator_executor.invoke({
+    "input": f"""Process documents from S3 bucket '{S3_SOURCE_BUCKET}' to MongoDB.
+
+Steps:
+1. Get the INITIAL MongoDB document count
+2. Check S3 for documents
+3. If documents exist, CREATE the workflow (connectors + nodes)
+4. Trigger the workflow you just created
+5. Wait for completion
+6. Get the FINAL MongoDB document count
+7. Compare before/after counts and report the difference
+8. Clean up S3 when verified
+
+Report status at each step with clear before/after comparison.""",
+    "s3_bucket": S3_SOURCE_BUCKET
+})
+
+print("\n" + "=" * 60)
+print("✅ ORCHESTRATOR COMPLETE")
+print("=" * 60)
+print(f"\n{orchestrator_response['output']}")
 
 # %% [markdown]
 # ## Generating AI Newsletters from Processed Documents
 # 
-# Now that your documents are processed and stored in MongoDB, you can generate AI-powered newsletters! This section demonstrates how to:
+# Now that your documents are processed and stored in MongoDB, you can generate AI-powered newsletters using the autonomous Summarizer Agent below!
+# 
+# The agent will:
 # - Retrieve documents from MongoDB
 # - Generate detailed summaries for each document
 # - Create an executive brief highlighting the most important developments
+# - Handle context window limitations automatically
 # 
-# You can customize the prompts below to control the style, length, and focus of the generated content.
+# You can customize the summary and executive brief prompts in the agent execution cell to control the style, length, and focus of the generated content.
 
 # %% [markdown]
-# ### Part 1: Generate Detailed Document Summaries
+# ---
 # 
-# This cell retrieves all processed documents from MongoDB, groups them by filename, and generates a detailed summary for each document. 
+# ## 🤖 Summarizer Agent: Autonomous Newsletter Generation
 # 
-# **Customize Your Summary Prompt**: Edit the `SUMMARY_INSTRUCTIONS` variable below to control:
-# - Length (e.g., "Maximum 10 sentences")
-# - Focus (e.g., "Focus on business applications" or "Emphasize technical innovations")
-# - Tone (e.g., "Write for executives" or "Write for researchers")
-# - Style (e.g., "Be concise" or "Provide comprehensive details")
+# Now that documents are processed and stored in MongoDB, let's use an AI agent to autonomously generate the newsletter content.
 # 
-# The summaries will be printed below so you can iterate on your prompt.
+# **Summarizer Agent** - Generates newsletter from MongoDB:
+# - Retrieves documents from MongoDB
+# - Handles context window limitations
+# - Generates individual summaries
+# - Synthesizes executive brief
+# 
+# Like the Orchestrator Agent, this agent uses self-contained tools that demonstrate how to build autonomous content generation systems.
+
+# %% [markdown]
+# ## Summarizer Agent Setup
+# 
+# The Summarizer Agent uses LangChain to autonomously generate newsletter content from processed documents.
+
+# %%
+"""
+SUMMARIZER AGENT
+Autonomous newsletter generation from MongoDB
+"""
+
+# ============================================================
+# Tool Functions
+# ============================================================
+
+def retrieve_documents_from_mongodb(_: str = "") -> dict:
+    """Retrieve list of unique filenames from MongoDB (NOT the full content)."""
+    try:
+        from pymongo import MongoClient
+        from collections import defaultdict
+        
+        client = MongoClient(MONGODB_URI)
+        db = client[MONGODB_DATABASE]
+        collection = db[MONGODB_COLLECTION]
+        
+        # Query for CompositeElement documents
+        query = {"type": "CompositeElement"}
+        documents = list(collection.find(query))
+        
+        # Group by filename to get unique files
+        grouped = defaultdict(list)
+        for doc in documents:
+            metadata = doc.get("metadata", {})
+            filename = metadata.get("filename", "unknown")
+            grouped[filename].append(doc)
+        
+        # Return just the filenames list (NOT the full content)
+        filenames = list(grouped.keys())
+        
+        return {
+            "status": "success",
+            "total_documents": len(documents),
+            "unique_files": len(filenames),
+            "filenames": filenames,  # Just the list of files
+            "message": f"Found {len(filenames)} unique files to process (use get_document_text to retrieve content)"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error retrieving documents: {str(e)}"
+        }
+
+def get_document_text(filename: str) -> dict:
+    """Get full text for a specific document (grouped by page, sorted, concatenated)."""
+    try:
+        from pymongo import MongoClient
+        
+        client = MongoClient(MONGODB_URI)
+        db = client[MONGODB_DATABASE]
+        collection = db[MONGODB_COLLECTION]
+        
+        # Query for this specific filename
+        query = {
+            "type": "CompositeElement",
+            "metadata.filename": filename
+        }
+        documents = list(collection.find(query))
+        
+        if not documents:
+            return {
+                "status": "error",
+                "message": f"No documents found for filename: {filename}"
+            }
+        
+        # Sort by page number (same as manual code)
+        sorted_docs = sorted(documents, key=lambda d: d.get("metadata", {}).get("page_number", 0))
+        
+        # Concatenate text (same as manual code)
+        full_text = "\n\n".join([d.get("text", "") for d in sorted_docs if d.get("text")])
+        
+        # Truncate if too long (same as manual code)
+        max_chars = 100000
+        if len(full_text) > max_chars:
+            full_text = full_text[:max_chars]
+        
+        return {
+            "status": "success",
+            "filename": filename,
+            "pages": len(documents),
+            "text": full_text,
+            "text_length": len(full_text),
+            "message": f"Retrieved {len(documents)} pages for {filename}"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error retrieving document text: {str(e)}"
+        }
+
+def count_tokens(text: str) -> dict:
+    """Estimate token count and check if it fits in context window."""
+    # Simple estimation: ~4 characters per token
+    estimated_tokens = len(text) // 4
+    max_tokens = 120000  # GPT-4 context window
+    
+    fits = estimated_tokens < max_tokens
+    
+    return {
+        "status": "success",
+        "estimated_tokens": estimated_tokens,
+        "max_tokens": max_tokens,
+        "fits_in_window": fits,
+        "message": f"Estimated {estimated_tokens:,} tokens. {'Fits' if fits else 'Does not fit'} in context window."
+    }
+
+def batch_documents(documents_json: str, max_tokens: int = 100000) -> dict:
+    """Split documents into batches that fit in context window."""
+    try:
+        import json
+        documents = json.loads(documents_json)
+        
+        batches = []
+        current_batch = []
+        current_tokens = 0
+        
+        for filename, docs in documents.items():
+            # Estimate tokens for this file
+            text = "\n\n".join([d.get("text", "") for d in docs if d.get("text")])
+            file_tokens = len(text) // 4
+            
+            if current_tokens + file_tokens > max_tokens and current_batch:
+                # Start new batch
+                batches.append(current_batch)
+                current_batch = [filename]
+                current_tokens = file_tokens
+            else:
+                current_batch.append(filename)
+                current_tokens += file_tokens
+        
+        if current_batch:
+            batches.append(current_batch)
+        
+        return {
+            "status": "success",
+            "num_batches": len(batches),
+            "batches": batches,
+            "message": f"Split into {len(batches)} batches"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error batching documents: {str(e)}"
+        }
+
+def generate_document_summary(text: str, instructions: str = None) -> dict:
+    """Generate summary for document text."""
+    try:
+        from langchain_openai import ChatOpenAI
+        
+        if not instructions:
+            instructions = """Summarize this AI/ML content focusing on:
+            - Novel advancements or breakthroughs
+            - Performance improvements or benchmark results
+            - Practical applications and industry impact
+            
+            Keep summary focused and concise (max 12 sentences)."""
+        
+        llm = ChatOpenAI(model="gpt-4o", temperature=0.3, openai_api_key=OPENAI_API_KEY)
+        
+        prompt = f"""{instructions}
+
+Content:
+{text}
+
+Summary:"""
+        
+        response = llm.invoke(prompt)
+        summary = response.content.strip()
+        
+        return {
+            "status": "success",
+            "summary": summary,
+            "length": len(summary),
+            "message": f"Generated summary ({len(summary)} characters)"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error generating summary: {str(e)}"
+        }
+
+def collapse_summaries_tool(summaries_json: str, max_tokens: int = 15000) -> dict:
+    """Collapse multiple summaries into fewer summaries to fit context window.
+    
+    Based on LangChain map-reduce pattern. Use this when you have many summaries
+    that might exceed context limits. More aggressive threshold to prevent overflow.
+    """
+    try:
+        import json
+        from langchain_openai import ChatOpenAI
+        
+        summaries = json.loads(summaries_json)
+        
+        if not isinstance(summaries, list):
+            return {
+                "status": "error",
+                "message": "summaries_json must be a JSON array of summary objects"
+            }
+        
+        # Estimate tokens (rough: ~4 chars per token)
+        total_text = " ".join([s.get("summary", "") for s in summaries])
+        estimated_tokens = len(total_text) // 4
+        
+        if estimated_tokens < max_tokens:
+            return {
+                "status": "success",
+                "collapsed_summaries": summaries,
+                "message": f"Summaries already fit in context ({estimated_tokens:,} tokens). No collapse needed."
+            }
+        
+        # Batch summaries into groups
+        batch_size = max(2, len(summaries) // 3)  # Collapse 3:1 ratio
+        batches = [summaries[i:i+batch_size] for i in range(0, len(summaries), batch_size)]
+        
+        llm = ChatOpenAI(model="gpt-4o", temperature=0.3, openai_api_key=OPENAI_API_KEY)
+        
+        collapsed = []
+        for i, batch in enumerate(batches):
+            batch_text = "\n\n".join([f"**{s.get('filename', f'Doc {j}')}**: {s.get('summary', '')}" 
+                                       for j, s in enumerate(batch)])
+            
+            prompt = f"""Consolidate these summaries into a single summary that preserves key points:
+
+{batch_text}
+
+Consolidated summary:"""
+            
+            response = llm.invoke(prompt)
+            collapsed.append({
+                "filename": f"collapsed_batch_{i+1}",
+                "summary": response.content.strip()
+            })
+        
+        return {
+            "status": "success",
+            "collapsed_summaries": collapsed,
+            "original_count": len(summaries),
+            "collapsed_count": len(collapsed),
+            "message": f"Collapsed {len(summaries)} summaries into {len(collapsed)} batches"
+        }
+        
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error collapsing summaries: {str(e)}"
+        }
+
+def generate_executive_brief(summaries_json: str, instructions: str = None) -> dict:
+    """Create executive brief from summaries."""
+    try:
+        import json
+        from langchain_openai import ChatOpenAI
+        from datetime import datetime
+        
+        summaries = json.loads(summaries_json)
+        
+        if not instructions:
+            instructions = """Create an executive summary (~700 words) that:
+            1. Identifies the most significant industry developments
+            2. Highlights practical applications
+            3. Notes key performance milestones
+            4. Synthesizes trends across developments
+            
+            Write for C-suite executives. Be selective - only include most relevant developments."""
+        
+        # Build detailed content
+        detailed_content = f"""# AI Industry Weekly Digest
+*{datetime.now().strftime("%B %d, %Y")}*
+
+## Summaries of Recent Publications
+
+"""
+        
+        for i, summary_data in enumerate(summaries, 1):
+            filename = summary_data.get("filename", f"Document {i}")
+            summary_text = summary_data.get("summary", "")
+            
+            title = filename.replace(".pdf", "").replace(".html", "").replace("_", " ").title()
+            if len(title) > 80:
+                title = title[:77] + "..."
+            
+            detailed_content += f"\n### {i}. {title}\n\n{summary_text}\n\n"
+        
+        llm = ChatOpenAI(model="gpt-4o", temperature=0.3, openai_api_key=OPENAI_API_KEY)
+        
+        prompt = f"""{instructions}
+
+Detailed Newsletter:
+{detailed_content}
+
+Executive Summary:"""
+        
+        response = llm.invoke(prompt)
+        brief = response.content.strip()
+        word_count = len(brief.split())
+        
+        return {
+            "status": "success",
+            "brief": brief,
+            "word_count": word_count,
+            "message": f"Generated executive brief ({word_count} words)"
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+            "message": f"Error generating brief: {str(e)}"
+        }
+
+# ============================================================
+# Create LangChain Tools
+# ============================================================
+
+summarizer_tools = [
+    Tool(
+        name="retrieve_documents",
+        func=retrieve_documents_from_mongodb,
+        description="Get list of unique filenames from MongoDB. Returns filenames list (NOT full content). No input needed."
+    ),
+    Tool(
+        name="get_document_text",
+        func=get_document_text,
+        description="Get full text for ONE specific document by filename. Input: filename (string). Returns grouped, sorted, concatenated text."
+    ),
+    Tool(
+        name="count_tokens",
+        func=count_tokens,
+        description="Estimate token count for text. Input: text (string). Returns whether it fits in context window."
+    ),
+    Tool(
+        name="batch_documents",
+        func=batch_documents,
+        description="Split documents into batches. Input: documents_json (JSON string), max_tokens (int). Returns batches."
+    ),
+    Tool(
+        name="generate_summary",
+        func=generate_document_summary,
+        description="Generate summary for document. Input: text (string), optional instructions (string)."
+    ),
+    Tool(
+        name="collapse_summaries",
+        func=collapse_summaries_tool,
+        description="Collapse many summaries into fewer summaries if approaching context limits. Input: summaries_json (JSON array). Use if you have 10+ summaries."
+    ),
+    Tool(
+        name="generate_brief",
+        func=generate_executive_brief,
+        description="Create executive brief from summaries. Input: summaries_json (JSON array), optional instructions (string)."
+    ),
+]
+
+# ============================================================
+# Create Summarizer Agent
+# ============================================================
+
+summarizer_prompt = ChatPromptTemplate.from_messages([
+    ("system", """You generate AI newsletter content from MongoDB documents.
+
+IMPORTANT WORKFLOW:
+1. Call retrieve_documents to get the list of filenames
+2. For EACH filename:
+   a. Call get_document_text(filename) to get the full text
+   b. Call generate_summary(text) to create a summary
+   c. Store the summary
+3. After processing 3-4 files (or sooner if context is filling):
+   a. IMMEDIATELY call collapse_summaries to reduce accumulated context
+   b. Continue with remaining files (if any)
+4. Before generating the executive brief:
+   a. Call collapse_summaries ONE MORE TIME to ensure context is minimal
+   b. Then call generate_brief with the fully collapsed summaries
+5. Present the final newsletter
+
+CONTEXT WINDOW SAFETY (CRITICAL):
+- Your conversation history accumulates tool outputs and can exceed limits
+- Call collapse_summaries EARLY and OFTEN (every 3-4 documents)
+- ALWAYS collapse before generate_brief, even if you already collapsed earlier
+- This prevents context window overflow by keeping intermediate history small
+
+CRITICAL: Process ONE document at a time. DO NOT try to retrieve all documents at once.
+Each document's chunks are already grouped, sorted by page, and concatenated by get_document_text.
+
+Focus summaries on AI/ML advancements. Keep executive brief ~700 words.
+
+MongoDB Database: {mongodb_database}
+MongoDB Collection: {mongodb_collection}
+"""),
+    ("user", "{input}"),
+    MessagesPlaceholder(variable_name="agent_scratchpad")
+])
+
+# Create Summarizer LLM with larger context window
+summarizer_llm = ChatOpenAI(model="gpt-4o", temperature=0.3, openai_api_key=OPENAI_API_KEY)
+
+summarizer_agent = create_openai_functions_agent(summarizer_llm, summarizer_tools, summarizer_prompt)
+summarizer_executor = AgentExecutor(
+    agent=summarizer_agent,
+    tools=summarizer_tools,
+    verbose=True,
+    max_iterations=20,  # Increased for multiple documents
+    handle_parsing_errors=True
+)
+
+print("✅ Summarizer Agent ready!")
+print(f"📋 Available tools: {', '.join([t.name for t in summarizer_tools])}")
+
+# %% [markdown]
+# ### Execute Summarizer Agent
+# 
+# Generate this week's AI newsletter autonomously.
 
 # %%
 # ============================================================
-# CUSTOMIZE YOUR SUMMARY PROMPT HERE
+# CUSTOMIZE YOUR PROMPTS HERE
 # ============================================================
 
-SUMMARY_INSTRUCTIONS = """
-You are an expert at summarizing AI research papers and industry developments.
+SUMMARY_PROMPT = """You are an expert at summarizing AI research papers and industry developments.
 
 Please write a concise, informative summary of the following content, focusing specifically on:
 - Novel advancements or breakthroughs in AI/ML
@@ -1447,118 +2343,9 @@ Please write a concise, informative summary of the following content, focusing s
 - Practical applications and industry impact
 - Significance to the AI research community
 
-Keep the summary focused and relevant to AI industry professionals. Maximum 12 sentences.
-"""
+Keep the summary focused and relevant to AI industry professionals. Maximum 12 sentences."""
 
-# ============================================================
-# Generate Summaries (code below retrieves and summarizes)
-# ============================================================
-
-print("="*60)
-print("📝 GENERATING DETAILED SUMMARIES")
-print("="*60)
-
-from pymongo import MongoClient
-from collections import defaultdict
-
-# Connect to MongoDB
-print("\n🔗 Connecting to MongoDB...")
-client = MongoClient(MONGODB_URI)
-db = client[MONGODB_DATABASE]
-collection = db[MONGODB_COLLECTION]
-
-# Retrieve CompositeElement documents
-print("📥 Retrieving documents...")
-query = {"type": "CompositeElement"}
-documents = list(collection.find(query))
-print(f"✅ Retrieved {len(documents)} documents")
-
-# Group by filename
-print("📊 Grouping by filename...")
-grouped = defaultdict(list)
-for doc in documents:
-    metadata = doc.get("metadata", {})
-    filename = metadata.get("filename", "unknown")
-    grouped[filename].append(doc)
-
-print(f"✅ Grouped into {len(grouped)} unique files\n")
-
-# Generate summaries
-summaries = []
-
-for filename, docs in list(grouped.items())[:5]:  # Limit to 5 for demo
-    print(f"\n{'='*60}")
-    print(f"📄 Processing: {filename}")
-    print(f"{'='*60}")
-    print(f"Pages: {len(docs)}")
-    
-    # Sort by page number and concatenate
-    sorted_docs = sorted(docs, key=lambda d: d.get("metadata", {}).get("page_number", 0))
-    full_text = "\n\n".join([d.get("text", "") for d in sorted_docs if d.get("text")])
-    
-    # Truncate if too long
-    max_chars = 100000
-    if len(full_text) > max_chars:
-        print(f"⚠️  Text too long ({len(full_text):,} chars), truncating to {max_chars:,}")
-        full_text = full_text[:max_chars]
-    
-    print(f"📝 Text length: {len(full_text):,} characters")
-    
-    # Generate summary using OpenAI
-    from langchain_openai import ChatOpenAI
-    
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.3, openai_api_key=OPENAI_API_KEY)
-    
-    prompt = f"""{SUMMARY_INSTRUCTIONS}
-
-Content:
-{full_text}
-
-Summary:"""
-    
-    print("🤖 Generating summary...")
-    response = llm.invoke(prompt)
-    summary = response.content.strip()
-    
-    print(f"✅ Summary generated ({len(summary)} characters)\n")
-    print("─" * 60)
-    print("SUMMARY:")
-    print("─" * 60)
-    print(summary)
-    print("─" * 60)
-    
-    # Store summary
-    summaries.append({
-        "filename": filename,
-        "source": sorted_docs[0].get("metadata", {}).get("source", "unknown"),
-        "summary": summary
-    })
-
-print(f"\n\n{'='*60}")
-print(f"✅ COMPLETED: Generated {len(summaries)} summaries")
-print(f"{'='*60}")
-print("\n💡 Tip: Modify SUMMARY_INSTRUCTIONS above to change the style, length, or focus!") 
-
-# %% [markdown]
-# ### Part 2: Generate Executive Brief Newsletter
-# 
-# This cell takes all the detailed summaries and synthesizes them into a concise executive brief (~700 words) highlighting the most significant developments.
-# 
-# **Customize Your Executive Brief Prompt**: Edit the `EXECUTIVE_BRIEF_INSTRUCTIONS` variable below to control:
-# - Target length (e.g., "approximately 500 words" or "approximately 1000 words")
-# - Focus areas (e.g., "competitive landscape" or "emerging technologies")
-# - Target audience (e.g., "C-suite executives" or "technical founders")
-# - Structure (e.g., "3 main sections" or "bullet point format")
-# 
-# The executive brief will be printed below so you can refine your prompt to get the perfect newsletter.
-
-# %%
-# ============================================================
-# CUSTOMIZE YOUR EXECUTIVE BRIEF PROMPT HERE
-# ============================================================
-
-EXECUTIVE_BRIEF_INSTRUCTIONS = """
-You are an expert AI industry analyst creating executive summaries for C-suite executives and industry leaders.
+EXECUTIVE_BRIEF_PROMPT = """You are an expert AI industry analyst creating executive summaries for C-suite executives and industry leaders.
 
 You are given detailed summaries of recent AI research papers and industry developments. Your task is to create a concise executive summary of approximately 700 words that:
 
@@ -1573,78 +2360,45 @@ Structure your summary with:
 - 3-4 paragraphs covering the most important individual developments, organized by impact or theme
 - A concluding paragraph on what these developments mean for the AI industry going forward
 
-Target length: approximately 700 words. Be selective - only include the most industry-relevant developments.
-"""
+Target length: approximately 700 words. Be selective - only include the most industry-relevant developments."""
 
 # ============================================================
-# Generate Executive Brief (code below synthesizes summaries)
+# Execute Summarizer Agent
 # ============================================================
 
-print("\n" + "="*60)
-print("📊 GENERATING EXECUTIVE BRIEF")
-print("="*60)
+print("📝 Starting Summarizer Agent")
+print("=" * 60)
+print(f"📋 Task: Generate AI newsletter from MongoDB")
+print(f"🗄️  Database: {MONGODB_DATABASE}")
+print(f"📁 Collection: {MONGODB_COLLECTION}")
 
-from datetime import datetime
+# Get document count before starting
+doc_info = retrieve_documents_from_mongodb()
+if doc_info["status"] == "success":
+    print(f"📄 Documents to process: {doc_info['unique_files']} unique files ({doc_info['total_documents']} total chunks)")
+else:
+    print(f"⚠️  Could not retrieve document count")
 
-# Build a detailed newsletter from all summaries
-print("\n📰 Creating detailed content from summaries...")
+print("=" * 60)
 
-detailed_content = f"""# AI Industry Weekly Digest
-*{datetime.now().strftime("%B %d, %Y")}*
+summarizer_response = summarizer_executor.invoke({
+    "input": f"""Generate this week's AI newsletter from MongoDB documents.
 
-## Summaries of Recent Publications
+For each document summary, use these instructions:
+{SUMMARY_PROMPT}
 
-"""
+For the executive brief, use these instructions:
+{EXECUTIVE_BRIEF_PROMPT}
 
-for i, summary_data in enumerate(summaries, 1):
-    filename = summary_data["filename"]
-    summary_text = summary_data["summary"]
-    
-    # Clean up title
-    title = filename.replace(".pdf", "").replace(".html", "").replace("_", " ").replace("-", " ").title()
-    if len(title) > 80:
-        title = title[:77] + "..."
-    
-    detailed_content += f"\n### {i}. {title}\n\n{summary_text}\n\n"
+Process all documents and generate the complete newsletter.""",
+    "mongodb_database": MONGODB_DATABASE,
+    "mongodb_collection": MONGODB_COLLECTION
+})
 
-print(f"✅ Detailed content created ({len(detailed_content):,} characters)")
-
-# Generate executive brief using OpenAI
-print("\n🤖 Synthesizing executive brief...")
-
-from langchain_openai import ChatOpenAI
-
-llm = ChatOpenAI(model="gpt-4o", temperature=0.3, openai_api_key=OPENAI_API_KEY)
-
-prompt = f"""{EXECUTIVE_BRIEF_INSTRUCTIONS}
-
-Detailed Newsletter:
-{detailed_content}
-
-Executive Summary:"""
-
-response = llm.invoke(prompt)
-executive_brief = response.content.strip()
-
-word_count = len(executive_brief.split())
-print(f"✅ Executive brief generated ({word_count} words, {len(executive_brief)} characters)\n")
-
-# Display the executive brief
-print("="*60)
-print("AI INDUSTRY EXECUTIVE BRIEF")
-print("="*60)
-print(f"*{datetime.now().strftime('%B %d, %Y')}*\n")
-print("─" * 60)
-print(executive_brief)
-print("─" * 60)
-
-print(f"\n\n{'='*60}")
-print(f"✅ NEWSLETTER GENERATION COMPLETE")
-print(f"{'='*60}")
-print(f"\n📊 Statistics:")
-print(f"   • Summaries analyzed: {len(summaries)}")
-print(f"   • Executive brief length: {word_count} words")
-print(f"\n💡 Tip: Modify EXECUTIVE_BRIEF_INSTRUCTIONS above to change the focus, length, or target audience!") 
+print("\n" + "=" * 60)
+print("✅ SUMMARIZER COMPLETE")
+print("=" * 60)
+print(f"\n{summarizer_response['output']}")
 
 # %% [markdown]
 # ## What You've Learned

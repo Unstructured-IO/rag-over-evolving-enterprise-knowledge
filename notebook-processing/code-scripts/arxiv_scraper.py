@@ -4,7 +4,7 @@
 
 # Search configuration
 SEARCH_QUERY = "artificial intelligence OR machine learning"
-MAX_RESULTS = 10  # Number of papers to retrieve
+MAX_RESULTS = 5  # Number of papers to retrieve (capped for demo - increase for production)
 DAYS_BACK = 7  # How many days back to search
 ARXIV_CATEGORIES = ["cs.AI", "cs.LG", "cs.CL", "cs.CV", "cs.NE"]  # AI/ML categories
 
@@ -93,7 +93,6 @@ for paper in results:
             }
         )
         
-        print(f"   ✅ Uploaded to s3://{S3_SOURCE_BUCKET}/{s3_key}")
         scraped_count += 1
         
     except Exception as e:

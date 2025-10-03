@@ -20,5 +20,3 @@ DISPLAY_SUMMARY: code-scripts/display_summary.py
 RAG_DEMO: code-scripts/rag_demo.py
 VERIFICATION_BLOCK: code-scripts/verification_block.py
 INTERACTIVE_QA: code-scripts/interactive_qa.py
-GENERATE_DETAILED_SUMMARIES: code-scripts/generate_detailed_summaries.py
-GENERATE_EXECUTIVE_BRIEF: code-scripts/generate_executive_brief.py

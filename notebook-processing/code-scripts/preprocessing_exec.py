@@ -8,4 +8,5 @@ preprocessing_success = run_mongodb_preprocessing()
 if preprocessing_success:
     print("✅ MongoDB preprocessing completed successfully")
 else:
-    print("❌ Failed to complete MongoDB preprocessing") 
+    print("❌ Failed to complete MongoDB preprocessing")
+

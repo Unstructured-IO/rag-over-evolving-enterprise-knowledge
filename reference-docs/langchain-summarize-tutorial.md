@@ -1,11 +1,8 @@
 Summarize Text
-:::info
-
+info
 This tutorial demonstrates text summarization using built-in chains and LangGraph.
 
 A previous version of this page showcased the legacy chains StuffDocumentsChain, MapReduceDocumentsChain, and RefineDocumentsChain. See here for information on using those abstractions and a comparison with the methods demonstrated in this tutorial.
-
-:::
 
 Suppose you have a set of documents (PDFs, Notion pages, customer questions, etc.) and you want to summarize the content.
 
@@ -39,9 +36,10 @@ This and other tutorials are perhaps most conveniently run in a Jupyter notebook
 Installation
 To install LangChain run:
 
-import Tabs from '@theme/Tabs'; import TabItem from '@theme/TabItem'; import CodeBlock from "@theme/CodeBlock";
+Pip
+Conda
+pip install langchain
 
-pip install langchain conda install langchain -c conda-forge
 For more details, see our Installation guide.
 
 LangSmith
@@ -51,6 +49,7 @@ After you sign up at the link above, make sure to set your environment variables
 
 export LANGSMITH_TRACING="true"
 export LANGSMITH_API_KEY="..."
+
 Or, if in a notebook, you can set them with:
 
 import getpass
@@ -58,6 +57,7 @@ import os
 
 os.environ["LANGSMITH_TRACING"] = "true"
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass()
+
 Overview
 A central question for building a summarizer is how to pass your documents into the LLM's context window. Two common approaches for this are:
 
@@ -78,26 +78,34 @@ First set environment variables and install packages:
 # import dotenv
 
 # dotenv.load_dotenv()
+
 import os
 
 os.environ["LANGSMITH_TRACING"] = "true"
+
 First we load in our documents. We will use WebBaseLoader to load a blog post:
 
 from langchain_community.document_loaders import WebBaseLoader
 
 loader = WebBaseLoader("https://lilianweng.github.io/posts/2023-06-23-agent/")
 docs = loader.load()
+
 Let's next select a LLM:
 
-import ChatModelTabs from "@theme/ChatModelTabs";
+Select chat model:
+pip install -qU "langchain[google-genai]"
 
-# | output: false
-# | echo: false
+import getpass
+import os
 
-from langchain_openai import ChatOpenAI
+if not os.environ.get("GOOGLE_API_KEY"):
+  os.environ["GOOGLE_API_KEY"] = getpass.getpass("Enter API key for Google Gemini: ")
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-Stuff: summarize in a single LLM call {#stuff}
+from langchain.chat_models import init_chat_model
+
+llm = init_chat_model("gemini-2.5-flash", model_provider="google_genai")
+
+Stuff: summarize in a single LLM call
 We can use create_stuff_documents_chain, especially if using larger context window models such as:
 
 128k token OpenAI gpt-4o
@@ -119,6 +127,8 @@ chain = create_stuff_documents_chain(llm, prompt)
 # Invoke chain
 result = chain.invoke({"context": docs})
 print(result)
+
+API Reference:ChatPromptTemplate
 The article "LLM Powered Autonomous Agents" by Lilian Weng discusses the development and capabilities of autonomous agents powered by large language models (LLMs). It outlines a system architecture that includes three main components: Planning, Memory, and Tool Use. 
 
 1. **Planning** involves task decomposition, where complex tasks are broken down into manageable subgoals, and self-reflection, allowing agents to learn from past actions to improve future performance. Techniques like Chain of Thought (CoT) and Tree of Thoughts (ToT) are highlighted for enhancing reasoning and planning.
@@ -128,11 +138,14 @@ The article "LLM Powered Autonomous Agents" by Lilian Weng discusses the develop
 3. **Tool Use** enables agents to interact with external APIs and tools, enhancing their capabilities beyond the limitations of their training data. Examples include MRKL systems and frameworks like HuggingGPT, which facilitate task planning and execution.
 
 The article also addresses challenges such as finite context length, difficulties in long-term planning, and the reliability of natural language interfaces. It concludes with case studies demonstrating the practical applications of these concepts in scientific discovery and interactive simulations. Overall, the article emphasizes the potential of LLMs as powerful problem solvers in autonomous agent systems.
+
+
 Streaming
 Note that we can also stream the result token-by-token:
 
 for token in chain.stream({"context": docs}):
     print(token, end="|")
+
 |The| article| "|LL|M| Powered| Autonomous| Agents|"| by| Lil|ian| W|eng| discusses| the| development| and| capabilities| of| autonomous| agents| powered| by| large| language| models| (|LL|Ms|).| It| outlines| a| system| architecture| that| includes| three| main| components|:| Planning|,| Memory|,| and| Tool| Use|.| 
 
 |1|.| **|Planning|**| involves| task| decomposition|,| where| complex| tasks| are| broken| down| into| manageable| sub|go|als|,| and| self|-ref|lection|,| allowing| agents| to| learn| from| past| actions| to| improve| future| performance|.| Techniques| like| Chain| of| Thought| (|Co|T|)| and| Tree| of| Thoughts| (|To|T|)| are| highlighted| for| enhancing| reasoning| and| planning|.
@@ -142,10 +155,12 @@ for token in chain.stream({"context": docs}):
 |3|.| **|Tool| Use|**| emphasizes| the| integration| of| external| APIs| and| tools| to| extend| the| capabilities| of| L|LM|s|,| enabling| them| to| perform| tasks| beyond| their| inherent| limitations|.| Examples| include| MR|KL| systems| and| frameworks| like| Hug|ging|GPT|,| which| facilitate| task| planning| and| execution|.
 
 |The| article| also| addresses| challenges| such| as| finite| context| length|,| difficulties| in| long|-term| planning|,| and| the| reliability| of| natural| language| interfaces|.| It| concludes| with| case| studies| demonstrating| the| practical| applications| of| L|LM|-powered| agents| in| scientific| discovery| and| interactive| simulations|.| Overall|,| the| piece| illustrates| the| potential| of| L|LM|s| as| general| problem| sol|vers| and| their| evolving| role| in| autonomous| systems|.||
+
+
 Go deeper
 You can easily customize the prompt.
 You can easily try different LLMs, (e.g., Claude) via the llm parameter.
-Map-Reduce: summarize long texts via parallelization {#map-reduce}
+Map-Reduce: summarize long texts via parallelization
 Let's unpack the map reduce approach. For this, we'll first map each document to an individual summary using an LLM. Then we'll reduce or consolidate those summaries into a single global summary.
 
 Note that the map step is typically parallelized over the input documents.
@@ -163,6 +178,8 @@ from langchain_core.prompts import ChatPromptTemplate
 map_prompt = ChatPromptTemplate.from_messages(
     [("system", "Write a concise summary of the following:\\n\\n{context}")]
 )
+
+API Reference:ChatPromptTemplate
 We can also use the Prompt Hub to store and fetch prompts.
 
 This will work with your LangSmith API key.
@@ -172,6 +189,7 @@ For example, see the map prompt here.
 from langchain import hub
 
 map_prompt = hub.pull("rlm/map-prompt")
+
 Reduce
 We also define a prompt that takes the document mapping results and reduces them into a single output.
 
@@ -184,6 +202,7 @@ of the main themes.
 """
 
 reduce_prompt = ChatPromptTemplate([("human", reduce_template)])
+
 Orchestration via LangGraph
 Below we implement a simple application that maps the summarization step on a list of documents, then reduces them using the above prompts.
 
@@ -198,8 +217,11 @@ text_splitter = CharacterTextSplitter.from_tiktoken_encoder(
 )
 split_docs = text_splitter.split_documents(docs)
 print(f"Generated {len(split_docs)} documents.")
+
 Created a chunk of size 1003, which is longer than the specified 1000
+``````output
 Generated 14 documents.
+
 Next, we define our graph. Note that we define an artificially low maximum token length of 1,000 tokens to illustrate the "collapsing" step.
 
 import operator
@@ -317,11 +339,15 @@ graph.add_conditional_edges("collapse_summaries", should_collapse)
 graph.add_edge("generate_final_summary", END)
 
 app = graph.compile()
+
+API Reference:Document | Send | StateGraph
 LangGraph allows the graph structure to be plotted to help visualize its function:
 
 from IPython.display import Image
 
 Image(app.get_graph().draw_mermaid_png())
+
+
 
 When running the application, we can stream the graph to observe its sequence of steps. Below, we will simply print out the name of the step.
 
@@ -332,6 +358,7 @@ async for step in app.astream(
     {"recursion_limit": 10},
 ):
     print(list(step.keys()))
+
 ['generate_summary']
 ['generate_summary']
 ['generate_summary']
@@ -350,8 +377,12 @@ async for step in app.astream(
 ['collapse_summaries']
 ['collapse_summaries']
 ['generate_final_summary']
+
 print(step)
+
 {'generate_final_summary': {'final_summary': 'The consolidated summary of the main themes from the provided documents is as follows:\n\n1. **Integration of Large Language Models (LLMs) in Autonomous Agents**: The documents explore the evolving role of LLMs in autonomous systems, emphasizing their enhanced reasoning and acting capabilities through methodologies that incorporate structured planning, memory systems, and tool use.\n\n2. **Core Components of Autonomous Agents**:\n   - **Planning**: Techniques like task decomposition (e.g., Chain of Thought) and external classical planners are utilized to facilitate long-term planning by breaking down complex tasks.\n   - **Memory**: The memory system is divided into short-term (in-context learning) and long-term memory, with parallels drawn between human memory and machine learning to improve agent performance.\n   - **Tool Use**: Agents utilize external APIs and algorithms to enhance problem-solving abilities, exemplified by frameworks like HuggingGPT that manage task workflows.\n\n3. **Neuro-Symbolic Architectures**: The integration of MRKL (Modular Reasoning, Knowledge, and Language) systems combines neural and symbolic expert modules with LLMs, addressing challenges in tasks such as verbal math problem-solving.\n\n4. **Specialized Applications**: Case studies, such as ChemCrow and projects in anticancer drug discovery, demonstrate the advantages of LLMs augmented with expert tools in specialized domains.\n\n5. **Challenges and Limitations**: The documents highlight challenges such as hallucination in model outputs and the finite context length of LLMs, which affects their ability to incorporate historical information and perform self-reflection. Techniques like Chain of Hindsight and Algorithm Distillation are discussed to enhance model performance through iterative learning.\n\n6. **Structured Software Development**: A systematic approach to creating Python software projects is emphasized, focusing on defining core components, managing dependencies, and adhering to best practices for documentation.\n\nOverall, the integration of structured planning, memory systems, and advanced tool use aims to enhance the capabilities of LLM-powered autonomous agents while addressing the challenges and limitations these technologies face in real-world applications.'}}
+
+
 In the corresponding LangSmith trace we can see the individual LLM calls, grouped under their respective nodes.
 
 Go deeper
